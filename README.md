@@ -184,3 +184,11 @@ extension (mp4/mkv/avi/mov/webm/3gp/m4v/ts/m2ts/flv/wmv/rmvb/mpg/mpeg/
 vob/asf/f4v...), deduped, auto-refresh via ContentObserver + on resume.
 No All Files Access. Android-hidden folders (.nomedia, other apps'
 private folders) cannot be detected with media permission — by design.
+
+## v0.3.4 permission fix
+Permission ka matlab tamam mobile videos: app sirf READ_MEDIA_VIDEO
+(Android 13+) / READ_EXTERNAL_STORAGE (purana Android) request karta hai.
+READ_MEDIA_VISUAL_USER_SELECTED kabhi request nahi hota (one-by-one selected
+picker). Manifest mein sirf purani limited grant detect karne ke liye hai taake
+user ko Settings > Permissions > Videos > Allow all ki rahnumai milay.
+Permission screen par saaf likha hai: Allow all select karein, Select videos nahi.

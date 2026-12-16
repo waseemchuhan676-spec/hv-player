@@ -10,8 +10,8 @@
     <string name="play_url">آن لائن لنک چلائیں</string>
     <string name="play_url_hint">ویڈیو / HLS لنک لگائیں</string>
     <string name="permission_title">ویڈیوز دیکھنے کی اجازت</string>
-    <string name="permission_body">HV Player کو آپ کی ویڈیوز کی فہرست بنانے کے لیے صرف میڈیا اجازت چاہیے۔ ویڈیوز فون سے باہر نہیں جاتیں۔ کوئی اکاؤنٹ نہیں، کوئی ٹریکنگ نہیں۔</string>
-    <string name="permission_grant">اجازت دیں</string>
+    <string name="permission_body">اگلی اسکرین پر Allow all منتخب کریں — اس کا مطلب ہے فون کی تمام ویڈیوز کے فولڈرز خود دکھ جائیں گے۔ Select videos نہ چنیں، اس سے صرف ایک ایک چنی ہوئی ویڈیو آئے گی۔ ویڈیوز فون سے باہر نہیں جاتیں، کوئی اکاؤنٹ یا ٹریکنگ نہیں۔</string>
+    <string name="permission_grant">تمام ویڈیوز کی اجازت دیں</string>
     <string name="empty_library">کوئی ویڈیو نہیں ملی</string>
     <string name="sort">ترتیب</string>
     <string name="sort_date">نئی پہلے</string>
@@ -134,15 +134,16 @@
     <string name="set_private_pin">پرائیویٹ PIN بدلیں / ہٹائیں</string>
     <string name="pin_change">PIN بدلیں</string>
     <string name="pin_remove">PIN ہٹائیں</string>
-    <string name="about_version">ورژن 0.3.1</string>
+    <string name="about_version">ورژن 0.3.4</string>
     <string name="nav_local">لوکل</string>
     <string name="nav_music">موسیقی</string>
     <string name="nav_me">میں</string>
     <string name="permission_settings">سیٹنگز میں اجازت دیں</string>
-    <string name="permission_denied_body">اجازت کے بغیر فولڈرز نہیں دکھ سکتے۔ نیچے بٹن سے اجازت دیں یا سیٹنگز سے اجازت دیں۔</string>
+    <string name="permission_denied_body">تمام فولڈرز کے لیے Allow all ضروری ہے۔ بٹن دبا کر Allow all منتخب کریں، Select videos نہیں۔ اگر پرامپٹ نہ آئے تو سیٹنگز میں Videos کو Allow all کریں۔</string>
     <string name="loading_library">ویڈیوز لوڈ ہو رہی ہیں…</string>
     <string name="no_tracks">اس ویڈیو میں یہ ٹریک نہیں ہے</string>
     <string name="limited_access">محدود رسائی — صرف چنی ہوئی ویڈیوز دکھ رہی ہیں</string>
-    <string name="limited_banner">صرف چنی ہوئی ویڈیوز دکھ رہی ہیں — تمام ویڈیوز کے لیے یہاں دبا کر Allow all کریں</string>
+    <string name="permission_limited_body">آپ نے صرف چنی ہوئی ویڈیوز کی اجازت دی ہے، اس لیے تمام فولڈرز نہیں دکھ رہے۔ نیچے بٹن سے سیٹنگز کھولیں، پھر Permissions، پھر Videos میں Allow all منتخب کریں۔</string>
+    <string name="limited_banner">صرف چنی ہوئی ویڈیوز کی اجازت ہے — تمام فولڈرز کے لیے یہاں دبا کر سیٹنگز میں Allow all کریں</string>
 </resources>
 

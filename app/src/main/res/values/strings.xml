@@ -10,8 +10,8 @@
     <string name="play_url">Play online link</string>
     <string name="play_url_hint">Paste video / HLS link (https://…)</string>
     <string name="permission_title">Videos dekhne ki ijazat</string>
-    <string name="permission_body">HV Player ko aap ki videos ki list banane ke liye sirf media permission chahiye. Videos phone se bahar nahi jatin. Koi account nahi, koi tracking nahi.</string>
-    <string name="permission_grant">Permission dein</string>
+    <string name="permission_body">Agli screen par "Allow all" select karein — is ka matlab hai phone ki tamam videos ke folders khud show ho jayenge. "Select videos" na chunein, us se sirf aik aik chuni hui video aayegi. Videos phone se bahar nahi jatin, koi account ya tracking nahi.</string>
+    <string name="permission_grant">Allow all videos dein</string>
     <string name="empty_library">Koi video nahi mili</string>
     <string name="sort">Sort</string>
     <string name="sort_date">Newest first</string>
@@ -134,15 +134,16 @@
     <string name="set_private_pin">Private PIN change / remove</string>
     <string name="pin_change">PIN change karein</string>
     <string name="pin_remove">PIN remove karein</string>
-    <string name="about_version">Version 0.3.1</string>
+    <string name="about_version">Version 0.3.4</string>
     <string name="nav_local">Local</string>
     <string name="nav_music">Music</string>
     <string name="nav_me">Me</string>
     <string name="permission_settings">Settings mein permission dein</string>
-    <string name="permission_denied_body">Permission ke baghair folders nahi dikh sakte. Neeche button se permission dein, ya Settings se allow karein.</string>
+    <string name="permission_denied_body">Tamam folders ke liye "Allow all" zaroori hai. Button dabakar Allow all select karein, "Select videos" nahi. Agar prompt na aaye to Settings mein Videos ko Allow all karein.</string>
     <string name="loading_library">Videos load ho rahi hain…</string>
     <string name="no_tracks">Is video mein ye track nahi hai</string>
     <string name="limited_access">Limited access — sirf chuni hui videos dikh rahi hain</string>
-    <string name="limited_banner">Sirf chuni hui videos dikh rahi hain — tamam videos ke liye yahan dabakar Allow all karein</string>
+    <string name="permission_limited_body">Aap ne sirf chuni hui videos allow ki hain, is liye tamam folders nahi dikh rahe. Neeche button se Settings kholein, phir Permissions, phir Videos mein "Allow all" select karein.</string>
+    <string name="limited_banner">Sirf chuni hui videos allow hain — tamam folders ke liye yahan dabakar Settings mein Allow all karein</string>
 </resources>
 

@@ -5,7 +5,9 @@
     <!-- Only media permission. No All Files Access, no location/camera. -->
     <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" />
     <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />
-    <!-- Android 14 partial/limited media access. -->
+    <!-- Declared only to detect an existing limited/selected grant from
+         older installs so the app can guide the user to Allow all in
+         Settings. The app never requests this permission. -->
     <uses-permission android:name="android.permission.READ_MEDIA_VISUAL_USER_SELECTED" />
     <!-- Rename/delete on old Android only; API 30+ uses MediaStore requests. -->
     <uses-permission
