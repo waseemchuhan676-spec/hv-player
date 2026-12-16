@@ -1,20 +1,20 @@
 <!DOCTYPE html>
-<html lang="ur" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>HV Player — ہلکا ویڈیو پلیئر | آف لائن، اردو سب ٹائٹل، پلے بیک میں اشتہار نہیں</title>
-<meta name="description" content="HV Player — صرف 9.3 MB کا آف لائن اینڈرائیڈ ویڈیو پلیئر۔ پلے بیک میں کوئی اشتہار نہیں، اردو سب ٹائٹل نستعلیق میں، دوہری آواز کی یاد، واٹس ایپ ویڈیوز الگ حصے میں، اور ویڈیو وہیں سے دوبارہ جہاں چھوڑی تھی۔">
+<title>HV Player — Lightweight Video Player | Offline, Urdu Subtitles, No Ads in Playback</title>
+<meta name="description" content="HV Player — a 9.3 MB offline Android video player. No ads in playback, Urdu subtitles in Nastaliq, dual-audio language memory, a separate WhatsApp section, and resume exactly where you left off.">
 <link rel="canonical" href="https://waseemchuhan676-spec.github.io/hv-player/">
 <meta property="og:type" content="website">
-<meta property="og:title" content="HV Player — ہلکا ویڈیو پلیئر">
-<meta property="og:locale" content="ur_PK">
-<meta property="og:description" content="آف لائن ویڈیو پلیئر، پلے بیک میں کوئی اشتہار نہیں، اردو سب ٹائٹل نستعلیق میں۔ صرف 9.3 MB۔">
+<meta property="og:title" content="HV Player — Lightweight Video Player">
+<meta property="og:locale" content="en_US">
+<meta property="og:description" content="Offline video player with no ads in playback and Urdu subtitles in Nastaliq. Only 9.3 MB.">
 <meta property="og:url" content="https://waseemchuhan676-spec.github.io/hv-player/">
 <meta name="twitter:card" content="summary">
 <meta name="theme-color" content="#0b1020">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"SoftwareApplication","name":"HV Player — ہلکا ویڈیو پلیئر","inLanguage":"ur","operatingSystem":"Android 7.0+","applicationCategory":"MultimediaApplication","fileSize":"9.3MB","softwareVersion":"0.2.0","downloadUrl":"https://github.com/waseemchuhan676-spec/hv-player/releases/download/v0.2.0/hvplayer.apk","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"آف لائن اینڈرائیڈ ویڈیو پلیئر — پلے بیک میں کوئی اشتہار نہیں، اردو سب ٹائٹل نستعلیق میں، دوہری آواز کی زبان یاد رکھتا ہے اور ویڈیو وہیں سے دوبارہ چلاتا ہے۔"}
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"HV Player — Lightweight Video Player","inLanguage":"en","operatingSystem":"Android 7.0+","applicationCategory":"MultimediaApplication","fileSize":"9.3MB","softwareVersion":"0.2.0","downloadUrl":"https://github.com/waseemchuhan676-spec/hv-player/releases/download/v0.2.0/hvplayer.apk","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Offline Android video player — no ads in playback, Urdu subtitles in Nastaliq, remembers your dual-audio language and resumes videos where you left off."}
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -22,14 +22,14 @@
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 :root{--bg:#0b1020;--bg2:#111936;--card:#161f42;--text:#eef1ff;--muted:#a7b0d8;--accent:#ffb020;--accent2:#ff7847;--line:#26305e}
-body{font-family:"Noto Nastaliq Urdu",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:2}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.6}
 a{color:var(--accent)}
 .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
 header{position:sticky;top:0;background:rgba(11,16,32,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);z-index:10}
 nav{display:flex;align-items:center;gap:24px;padding:14px 0}
 .logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;color:var(--text);text-decoration:none}
 .logo .mark{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:grid;place-items:center;color:#141414;font-size:18px}
-nav .links{margin-inline-start:auto;display:flex;gap:20px}
+nav .links{margin-left:auto;display:flex;gap:20px}
 nav .links a{color:var(--muted);text-decoration:none;font-size:15px}
 nav .links a:hover{color:var(--text)}
 .btn{display:inline-block;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#141414;font-weight:800;text-decoration:none;padding:14px 28px;border-radius:999px;font-size:16px}
@@ -37,7 +37,7 @@ nav .links a:hover{color:var(--text)}
 .hero{padding:72px 0 56px;background:radial-gradient(800px 400px at 80% -10%,#2a3570 0,transparent 60%)}
 .hero-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:48px;align-items:center}
 .badge{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:4px 14px;color:var(--muted);font-size:13px;margin-bottom:18px}
-h1{font-size:clamp(30px,5vw,50px);line-height:1.9}
+h1{font-size:clamp(30px,5vw,50px);line-height:1.15}
 h1 .hl{background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
 .hero p.sub{color:var(--muted);font-size:18px;margin:20px 0 28px;max-width:560px}
 .cta-row{display:flex;gap:14px;flex-wrap:wrap}
@@ -57,10 +57,10 @@ h1 .hl{background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-ba
 .vid small{color:var(--muted);font-size:11px}
 .prog{height:3px;background:rgba(255,255,255,.15);border-radius:2px;margin-top:5px}
 .prog i{display:block;height:100%;background:var(--accent);border-radius:2px}
-.urdu{text-align:center;font-size:19px;margin-top:16px;color:#ffe1a8}
+.urdu{font-family:"Noto Nastaliq Urdu",serif;text-align:center;font-size:19px;margin-top:16px;color:#ffe1a8;line-height:2}
 section{padding:64px 0}
 section.alt{background:var(--bg2)}
-h2{font-size:clamp(24px,4vw,34px);line-height:1.9;margin-bottom:12px}
+h2{font-size:clamp(24px,4vw,34px);line-height:1.25;margin-bottom:12px}
 .lead{color:var(--muted);max-width:640px;margin-bottom:36px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px}
@@ -72,7 +72,7 @@ h2{font-size:clamp(24px,4vw,34px);line-height:1.9;margin-bottom:12px}
 .step .n{width:34px;height:34px;border-radius:50%;background:var(--accent);color:#141414;font-weight:800;display:grid;place-items:center;margin-bottom:12px}
 .step p{color:var(--muted);font-size:14.5px}
 table{width:100%;border-collapse:collapse;font-size:15px}
-th,td{text-align:right;padding:13px 14px;border-bottom:1px solid var(--line)}
+th,td{text-align:left;padding:13px 14px;border-bottom:1px solid var(--line)}
 th{color:var(--muted);font-weight:600}
 details{border:1px solid var(--line);border-radius:14px;padding:16px 20px;margin-bottom:12px;background:var(--card)}
 summary{cursor:pointer;font-weight:700}
@@ -82,7 +82,7 @@ details p{color:var(--muted);margin-top:10px;font-size:15px}
 .note{color:var(--muted);font-size:13.5px;margin-top:14px}
 footer{border-top:1px solid var(--line);padding:36px 0;color:var(--muted);font-size:14px}
 footer .wrap{display:flex;gap:24px;flex-wrap:wrap;align-items:center}
-footer nav{margin-inline-start:auto;display:flex;gap:20px;padding:0}
+footer nav{margin-left:auto;display:flex;gap:20px;padding:0}
 footer a{color:var(--muted);text-decoration:none}
 @media(max-width:760px){.hero-grid{grid-template-columns:1fr}.hero{padding:44px 0}nav .links{display:none}}
 </style>
@@ -91,30 +91,30 @@ footer a{color:var(--muted);text-decoration:none}
 <header><div class="wrap"><nav>
 <a class="logo" href="#"><span class="mark">▶</span>HV Player</a>
 <div class="links">
-<a href="#features">خصوصیات</a><a href="#urdu">اردو سب ٹائٹل</a><a href="#permissions">اجازتیں</a><a href="#download">ڈاؤن لوڈ</a><a href="#faq">سوالات</a>
+<a href="#features">Features</a><a href="#urdu">Urdu Subtitles</a><a href="#permissions">Permissions</a><a href="#download">Download</a><a href="#faq">FAQ</a>
 </div>
 </nav></div></header>
 
 <div class="hero"><div class="wrap"><div class="hero-grid">
 <div>
-<span class="badge">ہلکا ویڈیو پلیئر · اینڈرائیڈ · آف لائن</span>
-<h1>ویڈیو سکون سے دیکھیں۔<br><span class="hl">پلے بیک میں کوئی اشتہار نہیں۔</span></h1>
-<p class="sub">HV Player فون کی ویڈیوز کے لیے ہلکا، تیز اور صاف پلیئر ہے — اردو سب ٹائٹل صحیح نستعلیق میں، دوہری آواز یاد رکھتا ہے، اور جہاں ویڈیو چھوڑی تھی وہیں سے دوبارہ چلتی ہے۔ نہ اکاؤنٹ، نہ لاگ اِن، نہ ٹریکنگ۔</p>
+<span class="badge">Lightweight Video Player · Android · Offline</span>
+<h1>Watch in peace.<br><span class="hl">No ads in playback.</span></h1>
+<p class="sub">HV Player is a light, fast, clean player for the videos on your phone — Urdu subtitles in proper Nastaliq, dual-audio memory, and resume exactly where you left off. No account, no login, no tracking.</p>
 <div class="cta-row">
-<a class="btn" href="https://github.com/waseemchuhan676-spec/hv-player/releases/download/v0.2.0/hvplayer.apk">⬇ APK ڈاؤن لوڈ کریں</a>
-<a class="btn ghost" href="#features">خصوصیات دیکھیں</a>
+<a class="btn" href="https://github.com/waseemchuhan676-spec/hv-player/releases/download/v0.2.0/hvplayer.apk">⬇ Download APK</a>
+<a class="btn ghost" href="#features">See features</a>
 </div>
 <div class="stats">
-<div><b>9.3 MB</b><span>APK کا سائز</span></div>
-<div><b>0 اشتہار</b><span>پلے بیک کے دوران</span></div>
-<div><b>100٪ آف لائن</b><span>فون کی ویڈیوز</span></div>
-<div><b>0 ٹریکنگ</b><span>نہ اکاؤنٹ، نہ تجزیات</span></div>
+<div><b>9.3 MB</b><span>APK size</span></div>
+<div><b>0 ads</b><span>during playback</span></div>
+<div><b>100% offline</b><span>phone videos</span></div>
+<div><b>0 tracking</b><span>no account, no analytics</span></div>
 </div>
 </div>
 <div class="phone" aria-hidden="true"><div class="screen">
 <div class="bar"><span>HV Player</span><span>🔍</span></div>
-<h3>میری ویڈیوز</h3>
-<div class="tabs"><span class="on">تمام</span><span>فولڈرز</span><span>واٹس ایپ</span><span>جاری رکھیں</span><span>حالیہ</span><span>پسندیدہ</span><span>آڈیو</span><span>نجی</span></div>
+<h3>My Videos</h3>
+<div class="tabs"><span class="on">All</span><span>Folders</span><span>WhatsApp</span><span>Continue</span><span>Recent</span><span>Favorites</span><span>Audio</span><span>Private</span></div>
 <div class="vid"><div class="thumb">▶</div><div style="flex:1"><b>Movie 2026 Dual Audio.mkv</b><small>1:42:10 · Urdu / English</small><div class="prog"><i style="width:62%"></i></div></div></div>
 <div class="vid"><div class="thumb">▶</div><div style="flex:1"><b>WhatsApp Video.mp4</b><small>0:48 · WhatsApp</small></div></div>
 <div class="vid"><div class="thumb">▶</div><div style="flex:1"><b>Drama Episode 12.mp4</b><small>38:24 · Resume 21:05</small><div class="prog"><i style="width:55%"></i></div></div></div>
@@ -124,108 +124,106 @@ footer a{color:var(--muted);text-decoration:none}
 </div></div></div>
 
 <section id="features"><div class="wrap">
-<h2>جو چاہیے، بس وہی</h2>
-<p class="lead">بڑے پلیئر اشتہاروں، اکاؤنٹ اور فالتو چیزوں سے بھر گئے ہیں۔ HV Player صرف ایک کام کرتا ہے — آپ کی ویڈیو، بہترین طریقے سے۔</p>
+<h2>Everything you need, nothing you don't</h2>
+<p class="lead">Big players are stuffed with ads, accounts and clutter. HV Player does one job — your video, played well.</p>
 <div class="grid">
-<div class="card"><div class="ic">🚫</div><h3>پلے بیک میں کوئی اشتہار نہیں</h3><p>ویڈیو چلتے، روکتے یا بند کرتے وقت کوئی اشتہار نہیں۔ فلم فلم ہے، اشتہاری وقفہ نہیں۔</p></div>
-<div class="card"><div class="ic">🪶</div><h3>صرف 9.3 MB، ہلکا</h3><p>چھوٹا سائز، کم RAM والے فون پر بھی رواں۔ اسٹوریج بھی بچے، بیٹری بھی۔</p></div>
-<div class="card"><div class="ic">💬</div><h3>واٹس ایپ ویڈیوز الگ</h3><p>واٹس ایپ کی ویڈیوز اپنے حصے میں — گیلری کی بھیڑ میں ڈھونڈنا نہیں پڑتا۔</p></div>
-<div class="card"><div class="ic">⏯️</div><h3>وہیں سے دوبارہ، جہاں چھوڑا تھا</h3><p>ایپ بند ہو جائے یا فون دوبارہ چلے — ویڈیو وہیں سے چلتی ہے جہاں چھوڑی تھی۔</p></div>
-<div class="card"><div class="ic">👆</div><h3>آسان اشارے</h3><p>دائیں طرف سلائیڈ سے آواز، بائیں طرف سے روشنی، دو بار ٹیپ سے ±10 سیکنڈ، دیر تک دبانے سے 2x رفتار۔</p></div>
-<div class="card"><div class="ic">🎧</div><h3>دوہری آواز کی یاد</h3><p>اردو آواز چنی تو اگلی ویڈیو میں خود اردو ہی منتخب ہو جاتی ہے۔ ہر دفعہ سیٹنگ نہیں۔</p></div>
-<div class="card"><div class="ic">🖼️</div><h3>PiP + پس منظر میں آواز</h3><p>چھوٹی ونڈو میں ویڈیو، یا اسکرین بند کر کے صرف آواز — نوٹیفکیشن سے کنٹرول۔</p></div>
-<div class="card"><div class="ic">🔒</div><h3>رازداری پہلے</h3><p>صرف ضروری اجازتیں (نیچے تفصیل)۔ نہ اکاؤنٹ، نہ ٹریکنگ، ویڈیوز فون سے باہر نہیں جاتیں۔</p></div>
-<div class="card"><div class="ic">🗂️</div><h3>مکمل لائبریری</h3><p>تمام، فولڈرز، واٹس ایپ، جاری رکھیں، حالیہ، پسندیدہ، آڈیو اور PIN والا نجی حصہ۔ فہرست/گرڈ، تلاش، ترتیب، فولڈر چھپانا، کئی منتخب کرنا، نام بدلنا/حذف/اشتراک اور ویڈیو کی معلومات۔</p></div>
-<div class="card"><div class="ic">🎚️</div><h3>ایکولائزر + 200٪ آواز</h3><p>ایکولائزر پری سیٹ، آواز میں اضافہ، رفتار 0.25x–3x پچ کے ساتھ، A-B تکرار اور سلیپ ٹائمر۔</p></div>
-<div class="card"><div class="ic">🔁</div><h3>قطار، شفل، تکرار</h3><p>فولڈر کی اگلی ویڈیو خود، اگلی/پچھلی، شفل اور تکرار — پلے لسٹ کی طرح۔</p></div>
-<div class="card"><div class="ic">📸</div><h3>اسکرین شاٹ + پنچ زوم</h3><p>ویڈیو کا اسکرین شاٹ گیلری میں، پنچ زوم/پین، فریم اسٹیپ، آئینہ/الٹ اور تناسب کے انداز۔</p></div>
-<div class="card"><div class="ic">⚙️</div><h3>اپنی مرضی کی سیٹنگز</h3><p>HW/SW ڈیکوڈر کا انتخاب، اشاروں کی سیٹنگ، سب ٹائٹل کا انداز (سائز/رنگ/پس منظر/جگہ)، گہرا/ہلکا تھیم اور ایپ کی زبان انگریزی/اردو۔</p></div>
-<div class="card"><div class="ic">👶</div><h3>اسکرین / بچوں کا لاک</h3><p>بچے ویڈیو دیکھیں تو اسکرین لاک — غلطی سے ٹیپ سے ویڈیو بند نہیں ہوتی۔</p></div>
-
+<div class="card"><div class="ic">🚫</div><h3>No ads in playback</h3><p>No ads while playing, pausing or closing a video. A film is a film, not an ad break.</p></div>
+<div class="card"><div class="ic">🪶</div><h3>Only 9.3 MB, lightweight</h3><p>Small size, smooth even on low-RAM phones. Saves storage and battery.</p></div>
+<div class="card"><div class="ic">💬</div><h3>WhatsApp videos, separate</h3><p>WhatsApp videos live in their own section — no digging through gallery clutter.</p></div>
+<div class="card"><div class="ic">⏯️</div><h3>Resume where you left off</h3><p>Close the app or restart the phone — the video picks up exactly where you stopped.</p></div>
+<div class="card"><div class="ic">👆</div><h3>Easy gestures</h3><p>Slide right for volume, left for brightness, double-tap for ±10 seconds, long-press for 2x speed.</p></div>
+<div class="card"><div class="ic">🎧</div><h3>Dual-audio memory</h3><p>Pick Urdu audio once and the next dual-audio video selects Urdu automatically. No settings every time.</p></div>
+<div class="card"><div class="ic">🖼️</div><h3>PiP + background audio</h3><p>Video in a floating window, or audio only with the screen off — controlled from the notification.</p></div>
+<div class="card"><div class="ic">🔒</div><h3>Privacy first</h3><p>Only essential permissions (details below). No account, no tracking, videos never leave your phone.</p></div>
+<div class="card"><div class="ic">🗂️</div><h3>Complete library</h3><p>All, Folders, WhatsApp, Continue, Recent, Favorites, Audio and a PIN-protected Private section. List/grid, search, sort, hide folders, multi-select, rename/delete/share and video info.</p></div>
+<div class="card"><div class="ic">🎚️</div><h3>Equalizer + 200% volume</h3><p>Equalizer presets, volume boost, 0.25x–3x speed with pitch, A-B repeat and sleep timer.</p></div>
+<div class="card"><div class="ic">🔁</div><h3>Queue, shuffle, repeat</h3><p>Auto-play the next video in the folder, next/previous, shuffle and repeat — like a playlist.</p></div>
+<div class="card"><div class="ic">📸</div><h3>Screenshot + pinch zoom</h3><p>Save a screenshot to the gallery, pinch zoom/pan, frame step, mirror/flip and aspect modes.</p></div>
+<div class="card"><div class="ic">⚙️</div><h3>Your settings</h3><p>HW/SW decoder choice, gesture settings, subtitle style (size/color/background/position), dark/light theme and English/Urdu app language.</p></div>
+<div class="card"><div class="ic">👶</div><h3>Screen / Kids lock</h3><p>Lock the screen while kids watch — accidental taps won't stop the video.</p></div>
 </div>
 </div></section>
 
 <section class="alt" id="urdu"><div class="wrap">
-<h2>اردو سب ٹائٹل، صحیح طریقے سے</h2>
-<p class="lead">پرانی اردو .srt فائلیں اکثر پلیئرز میں الٹا یا ٹوٹا ہوا متن دکھاتی ہیں۔ HV Player انکوڈنگ خود پہچانتا ہے (UTF-8 / Windows-1256) اور سب ٹائٹل نستعلیق فونٹ میں دائیں سے بائیں صحیح دکھاتا ہے۔ سب ٹائٹل آگے پیچھے ہو تو تاخیر بھی مقرر کر کے یاد رکھتا ہے۔</p>
+<h2>Urdu subtitles, done right</h2>
+<p class="lead">Old Urdu .srt files show reversed or broken text in most players. HV Player detects the encoding itself (UTF-8 / Windows-1256) and renders subtitles right-to-left in the Nastaliq font. Subtitles out of sync? Set a delay and it remembers it per file.</p>
 <div class="grid">
-<div class="card"><div class="ic">✍️</div><h3>نستعلیق فونٹ اندر</h3><p>الگ فونٹ ڈاؤن لوڈ نہیں کرنا — اردو سب ٹائٹل پہلے دن سے خوبصورت۔</p></div>
-<div class="card"><div class="ic">🔤</div><h3>انکوڈنگ خودکار پہچان</h3><p>پرانی Windows-1256 والی اردو فائل بھی صحیح پڑھی جاتی ہے۔</p></div>
-<div class="card"><div class="ic">⏱️</div><h3>سب ٹائٹل کی تاخیر یاد</h3><p>ہر فائل کی تاخیر الگ محفوظ — دوبارہ مقرر نہیں کرنا پڑتا۔</p></div>
+<div class="card"><div class="ic">✍️</div><h3>Nastaliq font built in</h3><p>No separate font download — Urdu subtitles look right from day one.</p></div>
+<div class="card"><div class="ic">🔤</div><h3>Automatic encoding detection</h3><p>Old Windows-1256 Urdu files are read correctly too.</p></div>
+<div class="card"><div class="ic">⏱️</div><h3>Subtitle delay, remembered</h3><p>Delay is saved per file — no setting it again.</p></div>
 </div>
 </div></section>
 
 <section><div class="wrap">
-<h2>تین قدم، بس</h2>
-<p class="lead">انسٹال کریں، اجازت دیں، ویڈیو چلائیں۔</p>
+<h2>Three steps, that's it</h2>
+<p class="lead">Install, allow permission, play.</p>
 <div class="steps">
-<div class="step"><div class="n">1</div><h3>APK ڈاؤن لوڈ</h3><p>نیچے والے بٹن سے 9.3 MB کی فائل ڈاؤن لوڈ کریں۔</p></div>
-<div class="step"><div class="n">2</div><h3>انسٹال کریں</h3><p>فائل کھولیں اور انسٹال کر دیں۔ یہ آزمائشی ورژن ہے، Play Store پر جلد آ رہا ہے۔</p></div>
-<div class="step"><div class="n">3</div><h3>ویڈیو چلائیں</h3><p>میڈیا کی اجازت دیں — لائبریری، فولڈرز اور واٹس ایپ کا حصہ تیار۔</p></div>
+<div class="step"><div class="n">1</div><h3>Download the APK</h3><p>Download the 9.3 MB file from the button below.</p></div>
+<div class="step"><div class="n">2</div><h3>Install it</h3><p>Open the file and install. This is a test version; Play Store release is coming soon.</p></div>
+<div class="step"><div class="n">3</div><h3>Play a video</h3><p>Allow media permission — library, folders and the WhatsApp section are ready.</p></div>
 </div>
 </div></section>
 
 <section class="alt"><div class="wrap">
-<h2>فارمیٹ اور تفصیل</h2>
-<p class="lead">عام تمام فارمیٹ چلتے ہیں۔ جو نہیں چلتا، وہ بھی صاف بتایا گیا ہے — جھوٹا وعدہ نہیں۔</p>
+<h2>Formats and details</h2>
+<p class="lead">All common formats play. What doesn't play yet is stated clearly too — no false promises.</p>
 <table>
-<tr><th>چیز</th><th>HV Player v0.2.0</th></tr>
-<tr><td>ویڈیو فارمیٹ</td><td>MP4, MKV, WebM, MOV, TS (H.264 / HEVC / VP9 / AV1 آلے پر منحصر)</td></tr>
-<tr><td>آڈیو</td><td>AAC, MP3, Opus, FLAC · دوہری آواز کا ٹریک منتخب کریں + زبان کی یاد</td></tr>
-<tr><td>سب ٹائٹل</td><td>اندر موجود ٹریک، بیرونی .srt / .vtt، اردو نستعلیق + دائیں سے بائیں</td></tr>
-<tr><td>رفتار</td><td>0.25x – 3x, پچ کنٹرول، A-B تکرار، سلیپ ٹائمر</td></tr>
-<tr><td>آن لائن لنک</td><td>براہِ راست MP4 / HLS لنک چلائیں</td></tr>
-<tr><td>سائز / اینڈرائیڈ</td><td>9.3 MB · Android 7.0 یا اس سے نیا</td></tr>
-<tr><td>AC3 / DTS آواز</td><td>ابھی نہیں — اگلے ورژن میں منصوبہ ہے۔ تب تک صاف پیغام ملتا ہے، خاموش ویڈیو نہیں۔</td></tr>
+<tr><th>Item</th><th>HV Player v0.2.0</th></tr>
+<tr><td>Video formats</td><td>MP4, MKV, WebM, MOV, TS (H.264 / HEVC / VP9 / AV1 depending on device)</td></tr>
+<tr><td>Audio</td><td>AAC, MP3, Opus, FLAC · dual-audio track selection + language memory</td></tr>
+<tr><td>Subtitles</td><td>Embedded tracks, external .srt / .vtt, Urdu Nastaliq + right-to-left</td></tr>
+<tr><td>Speed</td><td>0.25x – 3x, pitch control, A-B repeat, sleep timer</td></tr>
+<tr><td>Online links</td><td>Play direct MP4 / HLS links</td></tr>
+<tr><td>Size / Android</td><td>9.3 MB · Android 7.0 or newer</td></tr>
+<tr><td>AC3 / DTS audio</td><td>Not yet — planned for a future version. Until then you get a clear message, not silent video.</td></tr>
 </table>
 </div></section>
 
-
 <section id="permissions"><div class="wrap">
-<h2>اجازتیں — صاف صاف</h2>
-<p class="lead">HV Player صرف وہی اجازت لیتا ہے جس کے بغیر کام نہیں چلتا۔ ہر اجازت کی وجہ نیچے ہے۔ تمام فائلوں تک رسائی، مقام، کیمرہ یا رابطے کبھی نہیں مانگے جاتے۔</p>
+<h2>Permissions — plain and clear</h2>
+<p class="lead">HV Player asks only for permissions it cannot work without. Every permission and its reason is below. All-files access, location, camera and contacts are never requested.</p>
 <table>
-<tr><th>اجازت</th><th>کیوں چاہیے</th></tr>
-<tr><td>ویڈیوز (READ_MEDIA_VIDEO)</td><td>فون کی ویڈیوز لائبریری میں دکھانے کے لیے۔ یہ نہ دیں تو لائبریری خالی رہے گی۔</td></tr>
-<tr><td>آڈیو (READ_MEDIA_AUDIO)</td><td>آڈیو حصے میں موسیقی/آڈیو فائلیں دکھانے کے لیے۔</td></tr>
-<tr><td>اسٹوریج (صرف پرانے اینڈرائیڈ پر)</td><td>اینڈرائیڈ 9 یا اس سے پرانے پر نام بدلنے/حذف کرنے، اور اینڈرائیڈ 12 تک لائبریری اسکین کے لیے۔ نئے اینڈرائیڈ پر یہ اجازت استعمال ہی نہیں ہوتی۔</td></tr>
-<tr><td>انٹرنیٹ</td><td>صرف آن لائن ویڈیو لنک (MP4/HLS) چلانے کے لیے۔ فون کی ویڈیوز 100٪ آف لائن چلتی ہیں، کوئی ڈیٹا اپ لوڈ نہیں ہوتا۔</td></tr>
-<tr><td>پس منظر میں چلانے کی سروس</td><td>اسکرین بند یا ایپ پس منظر میں ہو تو آواز چلتی رہے اور نوٹیفکیشن کنٹرول کام کریں۔</td></tr>
-<tr><td>نوٹیفکیشنز</td><td>پس منظر میں چلنے کے چلانے/روکنے کے کنٹرول نوٹیفکیشن میں دکھانے کے لیے۔</td></tr>
-<tr><td>ویک لاک</td><td>ویڈیو چلتے وقت اسکرین خود بند نہ ہو۔</td></tr>
+<tr><th>Permission</th><th>Why it's needed</th></tr>
+<tr><td>Videos (READ_MEDIA_VIDEO)</td><td>To show your phone's videos in the library. Without it, the library stays empty.</td></tr>
+<tr><td>Audio (READ_MEDIA_AUDIO)</td><td>To show music/audio files in the Audio section.</td></tr>
+<tr><td>Storage (older Android only)</td><td>For rename/delete on Android 9 or older, and library scanning up to Android 12. Not used on newer Android.</td></tr>
+<tr><td>Internet</td><td>Only to play online video links (MP4/HLS). Phone videos play 100% offline; nothing is uploaded.</td></tr>
+<tr><td>Background playback service</td><td>So audio keeps playing with the screen off or app in background, with notification controls.</td></tr>
+<tr><td>Notifications</td><td>To show play/pause controls in the notification during background playback.</td></tr>
+<tr><td>Wake lock</td><td>So the screen doesn't turn off while a video is playing.</td></tr>
 </table>
-<p class="note" style="margin-top:16px">❌ جو کبھی نہیں مانگا جاتا: تمام فائلوں تک رسائی، مقام، کیمرہ، مائیکروفون، رابطے، SMS۔ کوئی اکاؤنٹ نہیں، کوئی ٹریکنگ/تجزیات نہیں — آپ کی ویڈیوز فون پر ہی رہتی ہیں۔</p>
+<p class="note" style="margin-top:16px">❌ Never requested: all-files access, location, camera, microphone, contacts, SMS. No account, no tracking/analytics — your videos stay on your phone.</p>
 </div></section>
 
 <section class="download" id="download"><div class="wrap">
-<h2>ابھی آزمائیں — مفت</h2>
-<p class="lead" style="margin:0 auto 28px">آزمائشی ورژن v0.2.0 تیار ہے۔ رائے دیں، ہم بہتر بنائیں گے۔</p>
+<h2>Try it now — free</h2>
+<p class="lead" style="margin:0 auto 28px">Test version v0.2.0 is ready. Send feedback and we'll make it better.</p>
 <a class="btn" href="https://github.com/waseemchuhan676-spec/hv-player/releases/download/v0.2.0/hvplayer.apk">⬇ HV Player APK (9.3 MB)</a>
-<p class="note">اینڈرائیڈ 7.0+ · آزمائشی ورژن · سورس کوڈ: <a href="https://github.com/waseemchuhan676-spec/hv-player">GitHub پر دیکھیں</a></p>
+<p class="note">Android 7.0+ · Test version · Source code: <a href="https://github.com/waseemchuhan676-spec/hv-player">View on GitHub</a></p>
 </div></section>
 
 <section class="alt" id="faq"><div class="wrap">
-<h2>اکثر سوالات</h2>
+<h2>Frequently asked questions</h2>
 <p class="lead"></p>
-<details><summary>کیا HV Player میں اشتہار ہیں؟</summary><p>نہیں۔ پلے بیک، روکنے یا بند کرنے پر کوئی اشتہار نہیں آتا۔ یہی اس پلیئر کی پہچان ہے۔</p></details>
-<details><summary>کیا انٹرنیٹ چاہیے؟</summary><p>فون کی ویڈیوز کے لیے بالکل نہیں — 100٪ آف لائن چلتا ہے۔ صرف آن لائن لنک چلانا ہو تو انٹرنیٹ لگے گا۔</p></details>
-<details><summary>اردو سب ٹائٹل الٹا کیوں آتا تھا دوسرے پلیئرز میں؟</summary><p>پرانی اردو فائلیں Windows-1256 انکوڈنگ میں ہوتی ہیں۔ HV Player انکوڈنگ خود پہچان کر نستعلیق میں دائیں سے بائیں صحیح دکھاتا ہے۔</p></details>
-<details><summary>دوہری آواز والی فلم میں اردو آواز کیسے منتخب کروں؟</summary><p>پلیئر میں آڈیو ٹریک مینو سے اردو چنیں۔ اگلی دوہری آواز والی ویڈیو میں HV Player خود اردو منتخب کر لے گا۔</p></details>
-<details><summary>میری ویڈیوز یا ڈیٹا کہیں جاتا ہے؟</summary><p>نہیں۔ صرف اوپر والی ضروری اجازتیں لی جاتی ہیں، کوئی اکاؤنٹ یا ٹریکنگ نہیں، ویڈیوز فون پر ہی رہتی ہیں۔</p></details>
-<details><summary>تصویر ہے لیکن آواز نہیں آ رہی؟</summary><p>کچھ MKV فائلوں میں AC3/DTS آڈیو ہوتا ہے جو ابھی سپورٹ نہیں ہوتا — یہ اگلے ورژن کا منصوبہ ہے۔ دوسرا آڈیو ٹریک ہو تو مینو سے بدل لیں۔</p></details>
-<details><summary>Play Store پر کب آئے گا؟</summary><p>آزمائشی ورژن کے بعد Play Store پر جاری کرنے کا منصوبہ ہے۔ تب تک APK یہیں سے ڈاؤن لوڈ کریں۔</p></details>
+<details><summary>Does HV Player have ads?</summary><p>No. No ads appear while playing, pausing or closing a video. That's the identity of this player.</p></details>
+<details><summary>Does it need internet?</summary><p>Not for phone videos — it works 100% offline. Internet is only needed to play an online link.</p></details>
+<details><summary>Why did Urdu subtitles appear reversed in other players?</summary><p>Old Urdu files use Windows-1256 encoding. HV Player detects the encoding itself and shows them right-to-left in Nastaliq, correctly.</p></details>
+<details><summary>How do I pick Urdu audio in a dual-audio movie?</summary><p>Choose Urdu from the audio track menu in the player. In the next dual-audio video, HV Player will select Urdu automatically.</p></details>
+<details><summary>Do my videos or data go anywhere?</summary><p>No. Only the essential permissions above are requested, there's no account or tracking, and videos stay on your phone.</p></details>
+<details><summary>Picture plays but there's no sound?</summary><p>Some MKV files contain AC3/DTS audio, which isn't supported yet — it's planned for a future version. If another audio track exists, switch to it from the menu.</p></details>
+<details><summary>When will it be on the Play Store?</summary><p>A Play Store release is planned after the test version. Until then, download the APK from here.</p></details>
 </div></section>
 
 <footer><div class="wrap">
-<span><b style="color:var(--text)">HV Player</b> — ہلکا ویڈیو پلیئر</span>
+<span><b style="color:var(--text)">HV Player</b> — Lightweight Video Player</span>
 <nav>
-<a href="#features">خصوصیات</a>
-<a href="#download">ڈاؤن لوڈ</a>
-<a href="#faq">سوالات</a>
+<a href="#features">Features</a>
+<a href="#download">Download</a>
+<a href="#faq">FAQ</a>
 <a href="https://github.com/waseemchuhan676-spec/hv-player">GitHub</a>
 </nav>
 </div>
-<div class="wrap" style="margin-top:14px"><span>رازداری: صرف ضروری اجازتیں، نہ ٹریکنگ، نہ اکاؤنٹ۔ HV Player کسی اور پلیئر سے منسلک نہیں ہے۔</span></div>
+<div class="wrap" style="margin-top:14px"><span>Privacy: only essential permissions, no tracking, no account. HV Player is not affiliated with any other player.</span></div>
 </footer>
 </body>
 </html>
