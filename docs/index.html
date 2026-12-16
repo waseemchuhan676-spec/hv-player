@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HV Player — Halka Video Player | Offline, Urdu Subtitles, No Ads in Playback</title>
+<meta name="description" content="HV Player (Halka Video Player) — sirf 9.2 MB ka offline Android video player. Playback mein zero ads, Urdu subtitles Nastaliq mein, dual-audio memory, WhatsApp videos alag section, resume jahan chhora tha.">
+<link rel="canonical" href="https://waseemchuhan676-spec.github.io/hv-player/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="HV Player — Halka Video Player">
+<meta property="og:description" content="Offline video player, playback mein zero ads, Urdu subtitles Nastaliq mein. Sirf 9.2 MB.">
+<meta property="og:url" content="https://waseemchuhan676-spec.github.io/hv-player/">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#0b1020">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"HV Player — Halka Video Player","operatingSystem":"Android 7.0+","applicationCategory":"MultimediaApplication","fileSize":"9.2MB","softwareVersion":"0.1.0","downloadUrl":"https://github.com/waseemchuhan676-spec/hv-player/releases/download/v0.1.0/hvplayer.apk","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Offline-first Android video player with zero ads in playback, Urdu subtitles in Nastaliq, dual-audio language memory and resume."}
+</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#0b1020;--bg2:#111936;--card:#161f42;--text:#eef1ff;--muted:#a7b0d8;--accent:#ffb020;--accent2:#ff7847;--line:#26305e}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.6}
+a{color:var(--accent)}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+header{position:sticky;top:0;background:rgba(11,16,32,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);z-index:10}
+nav{display:flex;align-items:center;gap:24px;padding:14px 0}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;color:var(--text);text-decoration:none}
+.logo .mark{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:grid;place-items:center;color:#141414;font-size:18px}
+nav .links{margin-left:auto;display:flex;gap:20px}
+nav .links a{color:var(--muted);text-decoration:none;font-size:15px}
+nav .links a:hover{color:var(--text)}
+.btn{display:inline-block;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#141414;font-weight:800;text-decoration:none;padding:14px 28px;border-radius:999px;font-size:16px}
+.btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line)}
+.hero{padding:72px 0 56px;background:radial-gradient(800px 400px at 80% -10%,#2a3570 0,transparent 60%)}
+.hero-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:48px;align-items:center}
+.badge{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:4px 14px;color:var(--muted);font-size:13px;margin-bottom:18px}
+h1{font-size:clamp(34px,5.5vw,56px);line-height:1.12;letter-spacing:-.5px}
+h1 .hl{background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p.sub{color:var(--muted);font-size:18px;margin:20px 0 28px;max-width:560px}
+.cta-row{display:flex;gap:14px;flex-wrap:wrap}
+.stats{display:flex;gap:28px;margin-top:36px;flex-wrap:wrap}
+.stats b{font-size:22px;display:block}
+.stats span{color:var(--muted);font-size:13px}
+.phone{width:min(280px,80vw);margin:0 auto;background:#05070f;border:1px solid var(--line);border-radius:36px;padding:12px;box-shadow:0 30px 80px rgba(0,0,0,.55)}
+.screen{background:linear-gradient(160deg,#1a2450,#0d1330);border-radius:26px;padding:18px 14px;min-height:480px}
+.screen .bar{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;margin-bottom:14px}
+.screen h3{font-size:16px;margin-bottom:10px}
+.tabs{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+.tabs span{font-size:11px;border:1px solid var(--line);border-radius:999px;padding:3px 10px;color:var(--muted)}
+.tabs span.on{background:var(--accent);color:#141414;border-color:var(--accent);font-weight:700}
+.vid{display:flex;gap:10px;align-items:center;background:rgba(255,255,255,.05);border-radius:12px;padding:9px;margin-bottom:9px}
+.thumb{width:52px;height:36px;border-radius:8px;background:linear-gradient(135deg,#3b4a9e,#7a3b8e);display:grid;place-items:center;font-size:13px;flex:none}
+.vid b{font-size:12.5px;display:block;line-height:1.3}
+.vid small{color:var(--muted);font-size:11px}
+.prog{height:3px;background:rgba(255,255,255,.15);border-radius:2px;margin-top:5px}
+.prog i{display:block;height:100%;background:var(--accent);border-radius:2px}
+.urdu{direction:rtl;text-align:center;font-size:19px;margin-top:16px;color:#ffe1a8}
+section{padding:64px 0}
+section.alt{background:var(--bg2)}
+h2{font-size:clamp(26px,4vw,38px);letter-spacing:-.4px;margin-bottom:12px}
+.lead{color:var(--muted);max-width:640px;margin-bottom:36px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px}
+.card .ic{font-size:26px;margin-bottom:12px}
+.card h3{font-size:17px;margin-bottom:8px}
+.card p{color:var(--muted);font-size:14.5px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px}
+.step{border:1px solid var(--line);border-radius:18px;padding:24px}
+.step .n{width:34px;height:34px;border-radius:50%;background:var(--accent);color:#141414;font-weight:800;display:grid;place-items:center;margin-bottom:12px}
+.step p{color:var(--muted);font-size:14.5px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:13px 14px;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-weight:600}
+details{border:1px solid var(--line);border-radius:14px;padding:16px 20px;margin-bottom:12px;background:var(--card)}
+summary{cursor:pointer;font-weight:700}
+details p{color:var(--muted);margin-top:10px;font-size:15px}
+.download{text-align:center}
+.download .btn{font-size:18px;padding:16px 36px}
+.note{color:var(--muted);font-size:13.5px;margin-top:14px}
+footer{border-top:1px solid var(--line);padding:36px 0;color:var(--muted);font-size:14px}
+footer .wrap{display:flex;gap:24px;flex-wrap:wrap;align-items:center}
+footer nav{margin-left:auto;display:flex;gap:20px;padding:0}
+footer a{color:var(--muted);text-decoration:none}
+@media(max-width:760px){.hero-grid{grid-template-columns:1fr}.hero{padding:44px 0}nav .links{display:none}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><nav>
+<a class="logo" href="#"><span class="mark">▶</span>HV Player</a>
+<div class="links">
+<a href="#features">Features</a><a href="#urdu">Urdu Subtitles</a><a href="#download">Download</a><a href="#faq">FAQ</a>
+</div>
+</nav></div></header>
+
+<div class="hero"><div class="wrap"><div class="hero-grid">
+<div>
+<span class="badge">Halka Video Player · Android · Offline-first</span>
+<h1>Video dekho sukoon se.<br><span class="hl">Playback mein zero ads.</span></h1>
+<p class="sub">HV Player phone ki videos ke liye halka, tez aur saaf player hai — Urdu subtitles sahi Nastaliq mein, dual-audio yaad rakhta hai, aur jahan video chhori thi wahin se dobara chalti hai. Account nahi, login nahi, tracking nahi.</p>
+<div class="cta-row">
+<a class="btn" href="https://github.com/waseemchuhan676-spec/hv-player/releases/download/v0.1.0/hvplayer.apk">⬇ APK Download karein</a>
+<a class="btn ghost" href="#features">Features dekhein</a>
+</div>
+<div class="stats">
+<div><b>9.2 MB</b><span>APK size</span></div>
+<div><b>0 ads</b><span>playback ke doran</span></div>
+<div><b>100% offline</b><span>local videos</span></div>
+<div><b>1 permission</b><span>sirf media</span></div>
+</div>
+</div>
+<div class="phone" aria-hidden="true"><div class="screen">
+<div class="bar"><span>HV Player</span><span>🔍</span></div>
+<h3>Meri Videos</h3>
+<div class="tabs"><span class="on">All</span><span>Folders</span><span>WhatsApp</span><span>Continue</span></div>
+<div class="vid"><div class="thumb">▶</div><div style="flex:1"><b>Movie 2026 Dual Audio.mkv</b><small>1:42:10 · Urdu / English</small><div class="prog"><i style="width:62%"></i></div></div></div>
+<div class="vid"><div class="thumb">▶</div><div style="flex:1"><b>WhatsApp Video.mp4</b><small>0:48 · WhatsApp</small></div></div>
+<div class="vid"><div class="thumb">▶</div><div style="flex:1"><b>Drama Episode 12.mp4</b><small>38:24 · Resume 21:05</small><div class="prog"><i style="width:55%"></i></div></div></div>
+<div class="vid"><div class="thumb">▶</div><div style="flex:1"><b>Family Trip.mp4</b><small>4:15 · Camera</small></div></div>
+<p class="urdu">اردو سب ٹائٹل نستعلیق میں</p>
+</div></div>
+</div></div></div>
+
+<section id="features"><div class="wrap">
+<h2>Jo chahiye, bas wahi</h2>
+<p class="lead">Baray players ads, account aur faltu cheezon se bhar gaye hain. HV Player sirf aik kaam karta hai — aap ki video, behtareen tareeqay se.</p>
+<div class="grid">
+<div class="card"><div class="ic">🚫</div><h3>Playback mein zero ads</h3><p>Video chalte, pause karte ya band karte waqt koi ad nahi. Film film hai, ad break nahi.</p></div>
+<div class="card"><div class="ic">🪶</div><h3>Sirf 9.2 MB, halka</h3><p>Chhota size, kam RAM walay phone par bhi smooth. Storage bhi bache, battery bhi.</p></div>
+<div class="card"><div class="ic">💬</div><h3>WhatsApp videos alag</h3><p>WhatsApp ki videos apne section mein — gallery ki bheed mein dhundna nahi parta.</p></div>
+<div class="card"><div class="ic">⏯️</div><h3>Resume jahan chhora tha</h3><p>App band ho jaye ya phone restart — video wahin se chalti hai jahan chhori thi.</p></div>
+<div class="card"><div class="ic">👆</div><h3>Asan gestures</h3><p>Right swipe volume, left swipe brightness, double-tap ±10 second, long-press 2x speed.</p></div>
+<div class="card"><div class="ic">🎧</div><h3>Dual-audio yaad</h3><p>Urdu audio chuna to agli video mein khud Urdu hi select ho jati hai. Har dafa setting nahi.</p></div>
+<div class="card"><div class="ic">🖼️</div><h3>PiP + background audio</h3><p>Chhoti window mein video, ya screen band karke sirf awaz — notification se control.</p></div>
+<div class="card"><div class="ic">🔒</div><h3>Privacy pehle</h3><p>Sirf media permission. No account, no tracking, videos phone se bahar nahi jatin.</p></div>
+</div>
+</div></section>
+
+<section class="alt" id="urdu"><div class="wrap">
+<h2>Urdu subtitles, sahi tareeqay se</h2>
+<p class="lead">Purani Urdu .srt files aksar players mein ulta ya toota hua text dikhati hain. HV Player encoding khud pehchanta hai (UTF-8 / Windows-1256) aur subtitle Nastaliq font mein, right-to-left sahi render karta hai. Subtitle aage-peeche ho to delay bhi set karke yaad rakhta hai.</p>
+<div class="grid">
+<div class="card"><div class="ic">✍️</div><h3>Nastaliq font andar</h3><p>Alag font download nahi karna — Urdu subtitle pehle din se khoobsurat.</p></div>
+<div class="card"><div class="ic">🔤</div><h3>Encoding auto-detect</h3><p>Purani Windows-1256 wali Urdu file bhi sahi parhi jati hai.</p></div>
+<div class="card"><div class="ic">⏱️</div><h3>Subtitle delay yaad</h3><p>Har file ka delay alag save — dobara set nahi karna parta.</p></div>
+</div>
+</div></section>
+
+<section><div class="wrap">
+<h2>Teen qadam, bas</h2>
+<p class="lead">Install karein, permission dein, video chalayein.</p>
+<div class="steps">
+<div class="step"><div class="n">1</div><h3>APK download</h3><p>Neeche walay button se 9.2 MB ki file download karein.</p></div>
+<div class="step"><div class="n">2</div><h3>Install karein</h3><p>File kholein aur install kar dein. Ye test build hai, Play Store par jald aa raha hai.</p></div>
+<div class="step"><div class="n">3</div><h3>Video chalayein</h3><p>Media permission dein — library, folders aur WhatsApp section tayyar.</p></div>
+</div>
+</div></section>
+
+<section class="alt"><div class="wrap">
+<h2>Formats aur tafseel</h2>
+<p class="lead">Aam tamam formats chalte hain. Jo nahi chalta, wo bhi saaf bataya gaya hai — jhoota waada nahi.</p>
+<table>
+<tr><th>Cheez</th><th>HV Player v0.1.0</th></tr>
+<tr><td>Video formats</td><td>MP4, MKV, WebM, MOV, TS (H.264 / HEVC / VP9 / AV1 device par munhasir)</td></tr>
+<tr><td>Audio</td><td>AAC, MP3, Opus, FLAC · dual-audio track select + language memory</td></tr>
+<tr><td>Subtitles</td><td>Embedded tracks, external .srt / .vtt, Urdu Nastaliq + RTL</td></tr>
+<tr><td>Speed</td><td>0.25x – 3x</td></tr>
+<tr><td>Online link</td><td>Direct MP4 / HLS link play</td></tr>
+<tr><td>Size / Android</td><td>9.2 MB · Android 7.0 ya us se naya</td></tr>
+<tr><td>AC3 / DTS awaz</td><td>Abhi nahi — aglay version mein plan hai. Tab tak saaf message milta hai, khamosh video nahi.</td></tr>
+</table>
+</div></section>
+
+<section class="download" id="download"><div class="wrap">
+<h2>Abhi try karein — muft</h2>
+<p class="lead" style="margin:0 auto 28px">Test version v0.1.0 tayyar hai. Feedback dein, hum behtar banayein ge.</p>
+<a class="btn" href="https://github.com/waseemchuhan676-spec/hv-player/releases/download/v0.1.0/hvplayer.apk">⬇ HV Player APK (9.2 MB)</a>
+<p class="note">Android 7.0+ · Debug-signed test build · Source code: <a href="https://github.com/waseemchuhan676-spec/hv-player">GitHub par dekhein</a></p>
+</div></section>
+
+<section class="alt" id="faq"><div class="wrap">
+<h2>Aksar sawal</h2>
+<p class="lead"></p>
+<details><summary>Kya HV Player mein ads hain?</summary><p>Nahi. Playback, pause ya exit par koi ad nahi aata. Yahi is player ki pehchan hai.</p></details>
+<details><summary>Kya internet chahiye?</summary><p>Local videos ke liye bilkul nahi — 100% offline chalta hai. Sirf online link chalana ho to internet lagega.</p></details>
+<details><summary>Urdu subtitle ulta kyun aata tha dusray players mein?</summary><p>Purani Urdu files Windows-1256 encoding mein hoti hain. HV Player encoding khud pehchan kar Nastaliq mein right-to-left sahi dikhata hai.</p></details>
+<details><summary>Dual-audio film mein Urdu awaz kaise select karun?</summary><p>Player mein audio track menu se Urdu chunein. Agli dual-audio video mein HV Player khud Urdu select kar lega.</p></details>
+<details><summary>Meri videos ya data kahin jata hai?</summary><p>Nahi. Sirf media permission li jati hai, koi account ya tracking nahi, videos phone par hi rehti hain.</p></details>
+<details><summary>Picture hai lekin awaz nahi aa rahi?</summary><p>Kuch MKV files mein AC3/DTS audio hota hai jo abhi supported nahi — ye aglay version ka plan hai. Dusra audio track ho to menu se badal lein.</p></details>
+<details><summary>Play Store par kab aayega?</summary><p>Test version ke baad Play Store release ka plan hai. Tab tak APK yahin se download karein.</p></details>
+</div></section>
+
+<footer><div class="wrap">
+<span><b style="color:var(--text)">HV Player</b> — Halka Video Player</span>
+<nav>
+<a href="#features">Features</a>
+<a href="#download">Download</a>
+<a href="#faq">FAQ</a>
+<a href="https://github.com/waseemchuhan676-spec/hv-player">GitHub</a>
+</nav>
+</div>
+<div class="wrap" style="margin-top:14px"><span>Privacy: sirf media permission, no tracking, no account. HV Player kisi aur player se affiliated nahi hai.</span></div>
+</footer>
+</body>
+</html>

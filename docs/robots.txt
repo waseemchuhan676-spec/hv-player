@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://waseemchuhan676-spec.github.io/hv-player/sitemap.xml
