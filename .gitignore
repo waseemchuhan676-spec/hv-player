@@ -1,0 +1,14 @@
+*.iml
+.gradle
+/local.properties
+/.idea
+.DS_Store
+/build
+/app/build
+captures
+.externalNativeBuild
+.cxx
+# Font binary is fetched by CI from Google Fonts (OFL) — not in git,
+# because the snapshot push tool is text-only.
+app/src/main/res/font/*.ttf
+*.keystore

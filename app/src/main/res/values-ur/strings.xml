@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">HV Player</string>
+    <string name="tagline">ہلکا ویڈیو پلیئر — آف لائن، پلے بیک میں اشتہار نہیں</string>
+    <string name="tab_all">تمام ویڈیوز</string>
+    <string name="tab_folders">فولڈرز</string>
+    <string name="tab_whatsapp">واٹس ایپ</string>
+    <string name="tab_continue">جاری رکھیں</string>
+    <string name="search_hint">ویڈیو تلاش کریں…</string>
+    <string name="play_url">آن لائن لنک چلائیں</string>
+    <string name="play_url_hint">ویڈیو / HLS لنک لگائیں</string>
+    <string name="permission_title">ویڈیوز دیکھنے کی اجازت</string>
+    <string name="permission_body">HV Player کو آپ کی ویڈیوز کی فہرست بنانے کے لیے صرف میڈیا اجازت چاہیے۔ ویڈیوز فون سے باہر نہیں جاتیں۔ کوئی اکاؤنٹ نہیں، کوئی ٹریکنگ نہیں۔</string>
+    <string name="permission_grant">اجازت دیں</string>
+    <string name="empty_library">کوئی ویڈیو نہیں ملی</string>
+    <string name="sort">ترتیب</string>
+    <string name="sort_date">نئی پہلے</string>
+    <string name="sort_name">نام A–Z</string>
+    <string name="sort_size">بڑی پہلے</string>
+    <string name="sort_duration">لمبی پہلے</string>
+    <string name="settings">ترتیبات</string>
+    <string name="pref_audio_lang">پسندیدہ آڈیو زبان</string>
+    <string name="pref_subtitle_lang">پسندیدہ سب ٹائٹل زبان</string>
+    <string name="lang_auto">خودکار</string>
+    <string name="lang_urdu">اردو</string>
+    <string name="lang_hindi">ہندی</string>
+    <string name="lang_english">انگریزی</string>
+    <string name="audio_track">آڈیو ٹریک</string>
+    <string name="subtitle_track">سب ٹائٹلز</string>
+    <string name="subtitles_off">بند</string>
+    <string name="subtitle_load_file">سب ٹائٹل فائل لگائیں</string>
+    <string name="subtitle_delay">سب ٹائٹل تاخیر</string>
+    <string name="speed">رفتار</string>
+    <string name="aspect">اسکرین تناسب</string>
+    <string name="lock">اسکرین لاک</string>
+    <string name="unlock">لاک کھولیں</string>
+    <string name="background_play">پس منظر آڈیو</string>
+    <string name="pip">منی پلیئر</string>
+    <string name="error_audio_codec">اس ویڈیو کی آواز کا فارمیٹ اس فون پر نہیں چل رہا۔ دوسرا آڈیو ٹریک آزمائیں۔</string>
+    <string name="error_generic">ویڈیو نہیں چل سکی</string>
+    <string name="resume_from">%1$s سے جاری</string>
+    <string name="videos_count">%1$d ویڈیوز</string>
+    <string name="about">HV Player — ہلکا ویڈیو پلیئر۔ آف لائن، پلے بیک میں اشتہار نہیں، اردو سب ٹائٹلز۔</string>
+</resources>

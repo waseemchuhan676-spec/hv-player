@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">HV Player</string>
+    <string name="tagline">Halka Video Player — offline, no ads in playback</string>
+    <string name="tab_all">All Videos</string>
+    <string name="tab_folders">Folders</string>
+    <string name="tab_whatsapp">WhatsApp</string>
+    <string name="tab_continue">Continue</string>
+    <string name="search_hint">Search videos…</string>
+    <string name="play_url">Play online link</string>
+    <string name="play_url_hint">Paste video / HLS link (https://…)</string>
+    <string name="permission_title">Videos dekhne ki ijazat</string>
+    <string name="permission_body">HV Player ko aap ki videos ki list banane ke liye sirf media permission chahiye. Videos phone se bahar nahi jatin. Koi account nahi, koi tracking nahi.</string>
+    <string name="permission_grant">Permission dein</string>
+    <string name="empty_library">Koi video nahi mili</string>
+    <string name="sort">Sort</string>
+    <string name="sort_date">Newest first</string>
+    <string name="sort_name">Name A–Z</string>
+    <string name="sort_size">Largest first</string>
+    <string name="sort_duration">Longest first</string>
+    <string name="settings">Settings</string>
+    <string name="pref_audio_lang">Preferred audio language</string>
+    <string name="pref_subtitle_lang">Preferred subtitle language</string>
+    <string name="lang_auto">Auto</string>
+    <string name="lang_urdu">Urdu</string>
+    <string name="lang_hindi">Hindi</string>
+    <string name="lang_english">English</string>
+    <string name="audio_track">Audio track</string>
+    <string name="subtitle_track">Subtitles</string>
+    <string name="subtitles_off">Off</string>
+    <string name="subtitle_load_file">Load subtitle file (.srt/.vtt)</string>
+    <string name="subtitle_delay">Subtitle delay</string>
+    <string name="speed">Speed</string>
+    <string name="aspect">Aspect ratio</string>
+    <string name="lock">Lock screen</string>
+    <string name="unlock">Unlock</string>
+    <string name="background_play">Background audio</string>
+    <string name="pip">Mini player (PiP)</string>
+    <string name="error_audio_codec">Is video ki awaz ka format (AC3/EAC3/DTS) is phone par nahi chal raha. Dusra audio track try karein.</string>
+    <string name="error_generic">Video nahi chal saki</string>
+    <string name="resume_from">Resume %1$s se</string>
+    <string name="videos_count">%1$d videos</string>
+    <string name="about">HV Player — Halka Video Player\nOffline-first, playback mein zero ads, Urdu subtitles (Nastaliq), dual-audio yaad. Videos phone se bahar nahi jatin.</string>
+</resources>

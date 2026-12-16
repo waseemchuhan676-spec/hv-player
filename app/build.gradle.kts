@@ -1,0 +1,84 @@
+plugins {
+    id("com.android.application")
+    id("org.jetbrains.kotlin.android")
+}
+
+android {
+    namespace = "com.hvplayer.app"
+    // compileSdk/targetSdk 34 for the MVP test build (proven with AGP 8.5.2).
+    // Play Store requires targetSdk 36 for new apps from 31 Aug 2026 —
+    // bump AGP + SDK before Play submission (see README).
+    compileSdk = 34
+
+    defaultConfig {
+        applicationId = "com.hvplayer.app"
+        // Android 7.0+: budget phones in PK/IN stay in. PiP needs API 26,
+        // guarded at runtime.
+        minSdk = 24
+        targetSdk = 34
+        versionCode = 1
+        versionName = "0.1.0"
+    }
+
+    buildTypes {
+        release {
+            // Minify ON for size (<20MB target). Keep rules in
+            // proguard-rules.pro. Release signing: no keystore yet —
+            // CI builds the debug-signed test APK. Create a release
+            // keystore before Play submission and keep it forever.
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
+        }
+        debug {
+            isMinifyEnabled = false
+        }
+    }
+
+    // Split APKs by ABI keep each download small on budget phones.
+    splits {
+        abi {
+            isEnable = true
+            reset()
+            include("armeabi-v7a", "arm64-v8a", "x86_64")
+            isUniversalApk = true
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+    kotlinOptions {
+        jvmTarget = "17"
+    }
+    packaging {
+        resources {
+            excludes += "/META-INF/{AL2.0,LGPL2.1}"
+        }
+    }
+}
+
+dependencies {
+    implementation("androidx.core:core-ktx:1.13.1")
+    implementation("androidx.appcompat:appcompat:1.7.0")
+    implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.0")
+    implementation("androidx.recyclerview:recyclerview:1.3.2")
+    implementation("com.google.android.material:material:1.12.0")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1")
+
+    // AndroidX Media3 (ExoPlayer). All Media3 artifacts share one version.
+    // NOTE: AC3/EAC3/DTS audio needs the Media3 FFmpeg decoder extension,
+    // which is NOT published to Maven Central and must be built manually
+    // (LGPL build only). See README "FFmpeg audio plan". Until then the app
+    // shows a clear error + audio-track switch instead of silent video.
+    val media3Version = "1.3.1"
+    implementation("androidx.media3:media3-exoplayer:$media3Version")
+    implementation("androidx.media3:media3-ui:$media3Version")
+    implementation("androidx.media3:media3-exoplayer-hls:$media3Version")
+    implementation("androidx.media3:media3-exoplayer-dash:$media3Version")
+    implementation("androidx.media3:media3-session:$media3Version")
+}

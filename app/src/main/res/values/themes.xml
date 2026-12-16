@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.HVPlayer" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="colorPrimary">#2ECC71</item>
+        <item name="colorOnPrimary">#06281A</item>
+        <item name="colorSecondary">#2ECC71</item>
+        <item name="android:windowBackground">#0B0F0E</item>
+        <item name="colorSurface">#141A18</item>
+        <item name="colorOnSurface">#E8F0EC</item>
+    </style>
+    <style name="Theme.HVPlayer.Player" parent="Theme.HVPlayer">
+        <item name="android:windowBackground">@android:color/black</item>
+    </style>
+</resources>
