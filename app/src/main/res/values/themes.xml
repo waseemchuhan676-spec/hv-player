@@ -3,13 +3,17 @@
     <!-- Light variant; dark variant lives in values-night/themes.xml.
          AppCompatDelegate night mode (dark/light/system pref) picks one. -->
     <style name="Theme.HVPlayer" parent="Theme.Material3.DayNight.NoActionBar">
-        <item name="colorPrimary">#1E9E57</item>
+        <item name="colorPrimary">#1677FF</item>
         <item name="colorOnPrimary">#FFFFFF</item>
-        <item name="colorSecondary">#1E9E57</item>
-        <item name="android:windowBackground">#F4F8F5</item>
+        <item name="colorSecondary">#1677FF</item>
+        <item name="android:windowBackground">#FFFFFF</item>
         <item name="colorSurface">#FFFFFF</item>
-        <item name="colorOnSurface">#12211A</item>
-        <item name="colorOnSurfaceVariant">#4A5D53</item>
+        <item name="colorOnSurface">#17233B</item>
+        <item name="colorOnSurfaceVariant">#7C8DA6</item>
+        <item name="android:statusBarColor">#FFFFFF</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:navigationBarColor">#FFFFFF</item>
+        <item name="android:windowLightNavigationBar">true</item>
     </style>
     <!-- Player is always dark, whatever the library theme is. -->
     <style name="Theme.HVPlayer.Player" parent="Theme.Material3.Dark.NoActionBar">

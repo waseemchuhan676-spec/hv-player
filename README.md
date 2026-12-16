@@ -156,3 +156,9 @@ Not yet: AC3/EAC3/DTS (FFmpeg LGPL extension plan above — clear error
 key needed), chapters (Media3 1.3.1 has no chapter metadata; needs
 manual MP4/MKV parsing), deinterlace, SMB/DLNA network shares,
 Chromecast. EQ/boost drop in pure background after activity destroyed.
+
+
+## v0.3.0 clean home
+- First open: clean permission screen + system prompt only; after Allow, all folders show automatically (no per-folder permission).
+- Folders home, bottom navigation Local / Music / Me, search, all-videos, grid/list, sort.
+- Clean light theme default: white background, navy text, grey folders, blue accent, red new-videos badge.

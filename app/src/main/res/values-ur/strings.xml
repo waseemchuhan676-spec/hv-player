@@ -135,5 +135,8 @@
     <string name="pin_change">PIN بدلیں</string>
     <string name="pin_remove">PIN ہٹائیں</string>
     <string name="about_version">ورژن 0.2.0</string>
+    <string name="nav_local">لوکل</string>
+    <string name="nav_music">موسیقی</string>
+    <string name="nav_me">میں</string>
 </resources>
 

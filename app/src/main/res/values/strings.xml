@@ -134,6 +134,9 @@
     <string name="set_private_pin">Private PIN change / remove</string>
     <string name="pin_change">PIN change karein</string>
     <string name="pin_remove">PIN remove karein</string>
-    <string name="about_version">Version 0.2.0</string>
+    <string name="about_version">Version 0.3.0</string>
+    <string name="nav_local">Local</string>
+    <string name="nav_music">Music</string>
+    <string name="nav_me">Me</string>
 </resources>
 

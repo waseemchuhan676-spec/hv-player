@@ -35,10 +35,15 @@ object Prefs {
         get() = prefs(this).getBoolean("grid_mode", false)
         set(v) = prefs(this).edit().putBoolean("grid_mode", v).apply()
 
-    /** 0 = dark, 1 = light, 2 = follow system. */
+    /** 0 = dark, 1 = light, 2 = follow system (default light). */
     var Context.themeMode: Int
-        get() = prefs(this).getInt("theme_mode", 0)
+        get() = prefs(this).getInt("theme_mode", 1)
         set(v) = prefs(this).edit().putInt("theme_mode", v).apply()
+
+    /** Epoch seconds of previous library scan; newer videos get red badge. */
+    var Context.lastLibrarySeenSec: Long
+        get() = prefs(this).getLong("last_library_seen_sec", 0L)
+        set(v) = prefs(this).edit().putLong("last_library_seen_sec", v).apply()
 
     /** 0 = hardware decoder, 1 = prefer software decoder. */
     var Context.decoderMode: Int

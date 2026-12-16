@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="hv_accent">#1677FF</color>
+    <color name="hv_nav_inactive">#8A97A8</color>
+    <color name="hv_folder_grey">#C9D1DE</color>
+    <color name="hv_badge_red">#F0444C</color>
+    <color name="hv_navy">#17233B</color>
+    <color name="hv_blue_grey">#7C8DA6</color>
+</resources>

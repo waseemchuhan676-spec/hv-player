@@ -66,3 +66,9 @@ MX-level features, HV style: folders/grid/favorites/private PIN/audio
 library, pinch zoom, A-B repeat, sleep timer, equalizer + 200% volume
 boost, screenshot, shuffle/repeat queue, subtitle styling — still zero
 ads in playback, Urdu subtitles, under 10 MB.
+
+
+## v0.3.0 clean home
+- First open: clean permission screen + system prompt only; after Allow, all folders show automatically (no per-folder permission).
+- Folders home, bottom navigation Local / Music / Me, search, all-videos, grid/list, sort.
+- Clean light theme default: white background, navy text, grey folders, blue accent, red new-videos badge.
