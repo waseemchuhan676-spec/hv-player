@@ -1,0 +1,18 @@
+# HV Player
+
+> HV Player is a lightweight Android video player (9.0 MB, Android 7.0+) for offline playback with no ads during playback, Urdu subtitles in Nastaliq (right-to-left, Windows-1256 detection), dual-audio memory, AC3/EAC3/DTS audio support, HW/HW+/SW decoders, gestures, picture-in-picture, background play and a music player.
+
+## Download
+
+- [HV Player v0.4.0 APK](https://github.com/waseemchuhan676-spec/hv-player/releases/download/v0.4.0/hvplayer.apk): Free Android APK, signed with a permanent key so updates install over the previous version.
+- [Website](https://waseemchuhan676-spec.github.io/hv-player/): Features, formats, permissions and download.
+- [Privacy Policy](https://waseemchuhan676-spec.github.io/hv-player/privacy.html): Offline app, no account, no tracking, videos stay on the phone.
+
+## Key facts
+
+- No ads while playing, pausing or closing a video.
+- Works 100% offline for phone videos; internet only for online links and update checks.
+- Supports MP4, MKV, AVI, MOV, WEBM and other common formats; AC3, EAC3 and DTS audio supported.
+- Urdu subtitles shown right-to-left in Nastaliq; old Windows-1256 files detected automatically.
+- Dual-audio movies remember the chosen audio language.
+- Permissions: videos and audio only, plus internet for links/updates. No location, camera, microphone, contacts or SMS.
