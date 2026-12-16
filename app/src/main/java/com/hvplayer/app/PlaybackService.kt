@@ -31,6 +31,18 @@ class PlaybackService : MediaSessionService() {
          */
         @Volatile
         var audioSessionId: Int = 0
+
+        /**
+         * Auto-retry stage requested by PlayerActivity (see RetryPolicy).
+         * Read once when the service creates its ExoPlayer; PlayerActivity
+         * restarts the service to apply a new stage.
+         */
+        @Volatile
+        var requestedRetryStage: Int = 0
+
+        /** Stage the running service was actually built with (-1 = none). */
+        @Volatile
+        var activeRetryStage: Int = -1
     }
 
     private var mediaSession: MediaSession? = null
@@ -56,19 +68,27 @@ class PlaybackService : MediaSessionService() {
         //        cannot tunnel.
         //  SW  = software codecs (c2.android.* / OMX.google.*) first,
         //        hardware remains as fallback.
-        val mode = decoderMode
+        val stage = requestedRetryStage.coerceIn(0, RetryPolicy.MAX_STAGE)
+        activeRetryStage = stage
+        val retry = RetryPolicy.configForStage(stage)
+        // Stage 2 forces software decoding; stage 3 is plain defaults.
+        // The user's saved decoder preference is never overwritten.
+        val mode = if (retry.forceSoftwareDecoder) Prefs.DECODER_SW else decoderMode
         val renderersFactory = object : DefaultRenderersFactory(this) {
             override fun buildAudioSink(
                 context: Context,
                 enableFloatOutput: Boolean,
                 enableAudioTrackPlaybackParams: Boolean
-            ): AudioSink = DefaultAudioSink.Builder(context)
-                .setEnableFloatOutput(enableFloatOutput)
-                .setEnableAudioTrackPlaybackParams(enableAudioTrackPlaybackParams)
-                // Stereo/Mono/Left/Right mapping; reads the setting
-                // per buffer so changes apply immediately.
-                .setAudioProcessors(arrayOf(ChannelAudioProcessor(context)))
-                .build()
+            ): AudioSink {
+                val builder = DefaultAudioSink.Builder(context)
+                    .setEnableFloatOutput(enableFloatOutput)
+                    .setEnableAudioTrackPlaybackParams(enableAudioTrackPlaybackParams)
+                if (!retry.disableAudioProcessor) {
+                    // Stereo/Mono/Left/Right mapping (inactive in Stereo).
+                    builder.setAudioProcessors(arrayOf(ChannelAudioProcessor(context)))
+                }
+                return builder.build()
+            }
         }
             .setEnableDecoderFallback(true)
             .setExtensionRendererMode(
@@ -97,10 +117,13 @@ class PlaybackService : MediaSessionService() {
 
         val trackSelector = DefaultTrackSelector(this).apply {
             parameters = buildUponParameters()
-                .setTunnelingEnabled(mode == Prefs.DECODER_HW_PLUS)
+                .setTunnelingEnabled(stage == 0 && mode == Prefs.DECODER_HW_PLUS)
                 .build()
         }
-        val player = ExoPlayer.Builder(this)
+        val player = if (retry.plainDefaults) {
+            // Last resort: completely plain ExoPlayer defaults.
+            ExoPlayer.Builder(this).build()
+        } else ExoPlayer.Builder(this)
             .setRenderersFactory(renderersFactory)
             .setTrackSelector(trackSelector)
             .setAudioAttributes(
@@ -138,6 +161,7 @@ class PlaybackService : MediaSessionService() {
 
     override fun onDestroy() {
         audioSessionId = 0
+        activeRetryStage = -1
         mediaSession?.run {
             player.release()
             release()

@@ -16,8 +16,8 @@ android {
         // guarded at runtime.
         minSdk = 24
         targetSdk = 34
-        versionCode = 13
-        versionName = "0.3.9"
+        versionCode = 14
+        versionName = "0.3.10"
     }
 
     buildTypes {

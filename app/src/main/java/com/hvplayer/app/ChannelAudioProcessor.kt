@@ -11,9 +11,9 @@ import java.nio.ByteOrder
 /**
  * Stereo / Mono / Left / Right channel mapping for decoded PCM audio.
  *
- * The mode is read from preferences for every input buffer, so changing
- * Audio output in Settings or the player More menu applies immediately
- * without rebuilding the player. Output keeps the input channel count:
+ * In Stereo mode (default) the processor is inactive and bypassed.
+ * Changing Audio output in the player restarts playback at the same
+ * position so the new mode applies from configure time. Output keeps the input channel count:
  * Mono writes the channel average to every channel, Left writes the
  * first channel everywhere and Right writes the second channel
  * everywhere. This works for PCM 16-bit and PCM float, which is what
@@ -28,13 +28,23 @@ class ChannelAudioProcessor(context: Context) : BaseAudioProcessor() {
     private var supported = false
 
     override fun onConfigure(inputAudioFormat: AudioProcessor.AudioFormat): AudioProcessor.AudioFormat {
-        supported = inputAudioFormat.encoding == C.ENCODING_PCM_16BIT ||
-            inputAudioFormat.encoding == C.ENCODING_PCM_FLOAT
+        // Only claim formats we can map byte-exactly. Sample rate and
+        // channel count pass through unchanged, so the output format is
+        // always identical to the input format.
+        supported = (inputAudioFormat.encoding == C.ENCODING_PCM_16BIT ||
+            inputAudioFormat.encoding == C.ENCODING_PCM_FLOAT) &&
+            inputAudioFormat.sampleRate > 0 &&
+            inputAudioFormat.channelCount in 1..8
         return inputAudioFormat
     }
 
     override fun isActive(): Boolean =
-        supported && outputAudioFormat != AudioProcessor.AudioFormat.NOT_SET
+        // Stereo (the default) bypasses this processor entirely: normal
+        // MP4 playback then uses the untouched DefaultAudioSink path.
+        // Changing Audio output restarts playback so the new mode is
+        // picked up at configure time.
+        supported && appContext.audioChannelMode != Prefs.AUDIO_STEREO &&
+            outputAudioFormat != AudioProcessor.AudioFormat.NOT_SET
 
     override fun queueInput(inputBuffer: ByteBuffer) {
         val mode = appContext.audioChannelMode

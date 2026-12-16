@@ -247,3 +247,15 @@ Permission screen par saaf likha hai: Allow all select karein, Select videos nah
   saved resume position; long-press shows its title and resume time.
 - Hidden when there is no last video, the file was deleted, or outside
   Folders home (search, open folder, Music, Me, selection mode).
+
+## v0.3.10 playback auto-retry
+
+Fixes `ERROR_CODE_FAILED_RUNTIME_CHECK` on normal MP4 files. The stereo
+channel processor is now inactive/bypassed in Stereo mode (default), so
+normal playback uses the untouched audio sink; its configure step only
+claims PCM 16-bit/float with a valid sample rate and 1–8 channels, and
+output format always equals input format. On any playback error the app
+auto-retries, preserving queue and position: (1) custom audio processor
+disabled, (2) software decoder with tunneling off, (3) plain ExoPlayer
+defaults. The error dialog (with HW/HW+/SW switch options) only appears
+after all retries fail. Saved decoder preference is never overwritten.

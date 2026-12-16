@@ -94,3 +94,8 @@ on Back/Home. Still zero ads in playback, under 10 MB.
 ## v0.3.9 update notes (draft)
 Floating play button on the Folders home screen resumes your last
 video from where it stopped. Still zero ads in playback, under 10 MB.
+
+## v0.3.10 update notes (draft)
+
+- Playback fix: videos that failed with a runtime-check error now retry
+  automatically with simpler audio/decoder settings.

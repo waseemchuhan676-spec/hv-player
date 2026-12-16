@@ -128,6 +128,8 @@ class PlayerActivity : AppCompatActivity() {
     private var currentPitch = 1f
     private var seeking = false
     private var resumePromptShowing = false
+    private var retryStage = 0
+    private var retrying = false
 
     // Zoom / pan / mirror transform on playerView.
     private var zoomScale = 1f
@@ -220,7 +222,18 @@ class PlayerActivity : AppCompatActivity() {
         setupButtons()
         setupGestures()
         styleSubtitles()
-        connectController()
+        retryStage = intent.getIntExtra("extra_retry_stage", 0)
+            .coerceIn(0, RetryPolicy.MAX_STAGE)
+        PlaybackService.requestedRetryStage = retryStage
+        val active = PlaybackService.activeRetryStage
+        if (active != -1 && active != retryStage) {
+            // Service is running with a different retry config; restart
+            // it so the requested stage actually applies.
+            stopService(Intent(this, PlaybackService::class.java))
+            handler.postDelayed({ if (!isDestroyed) connectController() }, 600)
+        } else {
+            connectController()
+        }
     }
 
     private fun parseQueueIntent() {
@@ -423,7 +436,20 @@ class PlayerActivity : AppCompatActivity() {
         }
 
         override fun onPlayerError(error: PlaybackException) {
-            if (isDestroyed || isFinishing) return
+            if (isDestroyed || isFinishing || retrying) return
+            // Auto-retry chain before bothering the user:
+            //  1 = no custom audio processor, 2 = + SW decoder /
+            //  tunneling off, 3 = plain ExoPlayer defaults.
+            // Position and queue are preserved across restarts.
+            val next = RetryPolicy.nextStage(retryStage)
+            if (next != null) {
+                retrying = true
+                Toast.makeText(
+                    this@PlayerActivity, "Retrying playback…", Toast.LENGTH_SHORT
+                ).show()
+                restartPlaybackPreservingPosition(next)
+                return
+            }
             val name = error.errorCodeName
             val msg = if (name.contains("DECODER") || name.contains("AUDIO")) {
                 // AC3/EAC3/DTS without FFmpeg extension lands here:
@@ -432,9 +458,24 @@ class PlayerActivity : AppCompatActivity() {
             } else {
                 getString(R.string.error_generic) + " ($name)"
             }
+            val modes = intArrayOf(Prefs.DECODER_HW, Prefs.DECODER_HW_PLUS, Prefs.DECODER_SW)
             AlertDialog.Builder(this@PlayerActivity)
                 .setMessage(msg)
-                .setPositiveButton(R.string.audio_track) { _, _ -> showTrackPicker(C.TRACK_TYPE_AUDIO) }
+                .setItems(
+                    arrayOf(
+                        getString(R.string.decoder_hw),
+                        getString(R.string.decoder_hw_plus),
+                        getString(R.string.decoder_sw),
+                        getString(R.string.audio_track)
+                    )
+                ) { _, which ->
+                    if (which in modes.indices) {
+                        decoderMode = modes[which]
+                        restartPlaybackPreservingPosition(0)
+                    } else {
+                        showTrackPicker(C.TRACK_TYPE_AUDIO)
+                    }
+                }
                 .setNegativeButton(android.R.string.ok, null)
                 .show()
         }
@@ -775,10 +816,13 @@ class PlayerActivity : AppCompatActivity() {
                 ),
                 audioChannelMode.coerceIn(0, 3)
             ) { dialog, which ->
-                // ChannelAudioProcessor reads this per buffer: immediate.
+                dialog.dismiss()
+                if (which == audioChannelMode) return@setSingleChoiceItems
                 audioChannelMode = which
                 showHint("Audio output: ${audioOutputLabel()}")
-                dialog.dismiss()
+                // Processor activation is decided at configure time
+                // (bypassed in Stereo), so restart at same position.
+                restartPlaybackPreservingPosition(retryStage)
             }
             .show()
     }
@@ -800,7 +844,7 @@ class PlayerActivity : AppCompatActivity() {
                 if (chosen == decoderMode) return@setSingleChoiceItems
                 decoderMode = chosen
                 decoderBtn.text = Prefs.decoderLabel(chosen)
-                restartPlaybackPreservingPosition()
+                restartPlaybackPreservingPosition(0)
             }
             .show()
     }
@@ -810,10 +854,10 @@ class PlayerActivity : AppCompatActivity() {
      * applying a new one means restarting the service. Preserve queue,
      * index and position; external subtitle selection is not carried.
      */
-    private fun restartPlaybackPreservingPosition() {
+    private fun restartPlaybackPreservingPosition(stage: Int) {
         val p = player
-        val position = p?.currentPosition ?: 0L
-        val wasPlaying = p?.isPlaying == true
+        val position = maxOf(p?.currentPosition ?: 0L, 0L)
+        val wasPlaying = p?.playWhenReady == true
         saveResume()
         p?.pause()
         val restart = Intent(this, PlayerActivity::class.java)
@@ -824,11 +868,13 @@ class PlayerActivity : AppCompatActivity() {
             .putExtra(EXTRA_QUEUE_INDEX, queueIndex)
             .putExtra("extra_start_pos_ms", position)
             .putExtra("extra_start_paused", !wasPlaying)
+            .putExtra("extra_retry_stage", stage)
         controllerFuture?.let { MediaController.releaseFuture(it) }
         controllerFuture = null
         player = null
+        PlaybackService.requestedRetryStage = stage
         stopService(Intent(this, PlaybackService::class.java))
-        showHint("${Prefs.decoderLabel(decoderMode)} decoder")
+        if (stage == 0) showHint("${Prefs.decoderLabel(decoderMode)} decoder")
         handler.postDelayed({
             if (!isDestroyed) {
                 startActivity(restart)
