@@ -15,7 +15,7 @@
             android:id="@+id/thumb"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:background="#1E2924"
+            android:background="#DCE6F2"
             android:contentDescription="@null"
             android:scaleType="centerCrop" />
 
@@ -34,10 +34,10 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="top|start"
-            android:background="#2ECC71"
+            android:background="#1677FF"
             android:paddingHorizontal="6dp"
             android:text="✓"
-            android:textColor="#06281A"
+            android:textColor="#FFFFFF"
             android:textSize="16sp"
             android:textStyle="bold"
             android:visibility="gone" />

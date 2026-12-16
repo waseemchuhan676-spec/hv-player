@@ -247,7 +247,8 @@ class PlayerActivity : AppCompatActivity() {
         val future = MediaController.Builder(this, token).buildAsync()
         controllerFuture = future
         future.addListener({
-            val controller = future.get()
+            if (isDestroyed || isFinishing) return@addListener
+            val controller = try { future.get() } catch (e: Exception) { return@addListener }
             player = controller
             playerView.player = controller
             controller.addListener(playerListener)
@@ -261,12 +262,16 @@ class PlayerActivity : AppCompatActivity() {
             buildMediaItem(uri, queueTitles.getOrElse(i) { "Video" }, includeExternal = false)
         }
         val resume = Prefs.resumeFor(this, mediaUri)
-        controller.setMediaItems(items, queueIndex, 0L)
+        val startPos = intent.getLongExtra("extra_start_pos_ms", -1L)
+        controller.setMediaItems(items, queueIndex, if (startPos > 0) startPos else 0L)
         controller.prepare()
         Prefs.recordRecent(this, mediaUri, mediaTitle)
         updatePrevNextButtons()
 
-        if (resume != null && resume.posMs > 0) {
+        if (startPos >= 0) {
+            // MainActivity already asked resume/start-over; don't ask again.
+            controller.play()
+        } else if (resume != null && resume.posMs > 0) {
             if (resumePrompt) {
                 resumePromptShowing = true
                 AlertDialog.Builder(this)
@@ -409,6 +414,7 @@ class PlayerActivity : AppCompatActivity() {
         }
 
         override fun onPlayerError(error: PlaybackException) {
+            if (isDestroyed || isFinishing) return
             val name = error.errorCodeName
             val msg = if (name.contains("DECODER") || name.contains("AUDIO")) {
                 // AC3/EAC3/DTS without FFmpeg extension lands here:
@@ -438,7 +444,13 @@ class PlayerActivity : AppCompatActivity() {
     /** Nastaliq typeface for Urdu/Arabic subtitles; style from prefs. */
     private fun styleSubtitles() {
         val subView: SubtitleView = playerView.subtitleView ?: return
-        val typeface: Typeface? = if (externalSubArabic) {
+        val embeddedArabic = player?.currentTracks?.groups?.any { g ->
+            g.type == C.TRACK_TYPE_TEXT && (0 until g.length).any { i ->
+                g.isTrackSelected(i) && g.getTrackFormat(i).language
+                    ?.lowercase() in listOf("ur", "urd", "ar", "ara", "fa", "per")
+            }
+        } == true
+        val typeface: Typeface? = if (externalSubArabic || embeddedArabic) {
             try {
                 ResourcesCompat.getFont(this, R.font.noto_nastaliq_urdu)
             } catch (e: Exception) {
@@ -507,6 +519,11 @@ class PlayerActivity : AppCompatActivity() {
         findViewById<View>(R.id.btnAudio).setOnClickListener {
             showTrackPicker(C.TRACK_TYPE_AUDIO)
         }
+        findViewById<View>(R.id.btnAudioTop).setOnClickListener {
+            showTrackPicker(C.TRACK_TYPE_AUDIO)
+        }
+        findViewById<View>(R.id.btnSubsTop).setOnClickListener { showSubtitleMenu() }
+        findViewById<View>(R.id.btnSpeedTop).setOnClickListener { showSpeedPicker() }
         findViewById<View>(R.id.btnSubs).setOnClickListener { showSubtitleMenu() }
         findViewById<View>(R.id.btnSpeed).setOnClickListener { showSpeedPicker() }
         findViewById<View>(R.id.btnAspect).setOnClickListener {
@@ -1156,7 +1173,7 @@ class PlayerActivity : AppCompatActivity() {
         val controller = player ?: return
         val groups = controller.currentTracks.groups.filter { it.type == trackType }
         if (groups.isEmpty()) {
-            Toast.makeText(this, R.string.empty_library, Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, R.string.no_tracks, Toast.LENGTH_SHORT).show()
             return
         }
         val labels = mutableListOf<String>()
@@ -1573,10 +1590,18 @@ class PlayerActivity : AppCompatActivity() {
 
     private fun enterPip() {
         if (Build.VERSION.SDK_INT >= 26) {
-            val params = PictureInPictureParams.Builder()
-                .setAspectRatio(Rational(16, 9))
-                .build()
-            enterPictureInPictureMode(params)
+            val vs = player?.videoSize
+            val ratio = if (vs != null && vs.width > 0 && vs.height > 0) {
+                val r = vs.width.toFloat() / vs.height
+                if (r in 0.42f..2.39f) Rational(vs.width, vs.height) else Rational(16, 9)
+            } else Rational(16, 9)
+            try {
+                enterPictureInPictureMode(
+                    PictureInPictureParams.Builder().setAspectRatio(ratio).build()
+                )
+            } catch (e: Exception) {
+                Toast.makeText(this, R.string.pip, Toast.LENGTH_SHORT).show()
+            }
         } else {
             Toast.makeText(this, R.string.pip, Toast.LENGTH_SHORT).show()
         }
@@ -1605,6 +1630,11 @@ class PlayerActivity : AppCompatActivity() {
         if (p.duration > 0 && mediaUri.isNotEmpty()) {
             Prefs.saveResume(this, mediaUri, p.currentPosition, p.duration, mediaTitle)
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        backgroundMode = false
     }
 
     override fun onPause() {

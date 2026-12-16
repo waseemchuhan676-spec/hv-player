@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <style name="Theme.HVPlayer" parent="Theme.Material3.DayNight.NoActionBar">
-        <item name="colorPrimary">#2ECC71</item>
-        <item name="colorOnPrimary">#06281A</item>
-        <item name="colorSecondary">#2ECC71</item>
-        <item name="android:windowBackground">#0B0F0E</item>
-        <item name="colorSurface">#141A18</item>
-        <item name="colorOnSurface">#E8F0EC</item>
-        <item name="colorOnSurfaceVariant">#9DB4A8</item>
+        <item name="colorPrimary">#4D94FF</item>
+        <item name="colorOnPrimary">#0A1F3D</item>
+        <item name="colorSecondary">#4D94FF</item>
+        <item name="android:windowBackground">#0D1420</item>
+        <item name="colorSurface">#16202F</item>
+        <item name="colorOnSurface">#EAF1FB</item>
+        <item name="colorOnSurfaceVariant">#93A7C4</item>
     </style>
 </resources>

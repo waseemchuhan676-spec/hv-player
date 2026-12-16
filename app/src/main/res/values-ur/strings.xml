@@ -134,9 +134,14 @@
     <string name="set_private_pin">پرائیویٹ PIN بدلیں / ہٹائیں</string>
     <string name="pin_change">PIN بدلیں</string>
     <string name="pin_remove">PIN ہٹائیں</string>
-    <string name="about_version">ورژن 0.2.0</string>
+    <string name="about_version">ورژن 0.3.1</string>
     <string name="nav_local">لوکل</string>
     <string name="nav_music">موسیقی</string>
     <string name="nav_me">میں</string>
+    <string name="permission_settings">سیٹنگز میں اجازت دیں</string>
+    <string name="permission_denied_body">اجازت کے بغیر فولڈرز نہیں دکھ سکتے۔ نیچے بٹن سے اجازت دیں یا سیٹنگز سے اجازت دیں۔</string>
+    <string name="loading_library">ویڈیوز لوڈ ہو رہی ہیں…</string>
+    <string name="no_tracks">اس ویڈیو میں یہ ٹریک نہیں ہے</string>
+    <string name="limited_access">محدود رسائی — صرف چنی ہوئی ویڈیوز دکھ رہی ہیں</string>
 </resources>
 

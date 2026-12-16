@@ -10,6 +10,7 @@ import android.graphics.Bitmap
 import android.graphics.Color
 import android.net.Uri
 import android.os.Build
+import android.net.Uri as AndroidUri
 import android.os.Bundle
 import android.provider.MediaStore
 import android.text.Editable
@@ -69,6 +70,11 @@ class MainActivity : AppCompatActivity() {
     private var privateUnlocked = false
     private var visibleItems: List<VideoItem> = emptyList()
     private var newVideoUris: Set<String> = emptySet()
+    private var libraryLoaded = false
+    private var libraryLoading = false
+    private var permissionAsked = false
+    private var splashDone = false
+    private lateinit var splashBox: View
 
     private var selectionMode = false
     private val selectedUris = mutableSetOf<String>()
@@ -87,8 +93,8 @@ class MainActivity : AppCompatActivity() {
     private var videoAdapter: VideoAdapter? = null
 
     private val permissionLauncher =
-        registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-            if (granted) loadLibrary() else showPermission()
+        registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { result ->
+            if (result.values.any { it } || hasPermission()) loadLibrary() else showPermission()
         }
 
     private val audioPermissionLauncher =
@@ -120,8 +126,21 @@ class MainActivity : AppCompatActivity() {
         meScreen = findViewById(R.id.meScreen)
         titleLabel = findViewById(R.id.titleLabel)
         searchBox = findViewById(R.id.searchBox)
+        splashBox = findViewById(R.id.splashBox)
 
-        findViewById<View>(R.id.btnPermission).setOnClickListener { requestPermission() }
+        findViewById<View>(R.id.btnPermission).setOnClickListener {
+            if (permissionAsked && !shouldShowRequestPermissionRationale(mediaPermission())) {
+                // Permanently denied: system prompt will not show again.
+                try {
+                    startActivity(
+                        Intent(
+                            android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                            AndroidUri.parse("package:$packageName")
+                        )
+                    )
+                } catch (e: Exception) { requestPermission() }
+            } else requestPermission()
+        }
         findViewById<View>(R.id.btnAll).setOnClickListener {
             meOpen = false; openFolder = null
             onTabSelected(if (tab == Tab.ALL) Tab.FOLDERS else Tab.ALL)
@@ -164,16 +183,30 @@ class MainActivity : AppCompatActivity() {
             override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
         })
 
-        if (hasPermission()) loadLibrary() else {
-            showPermission()
-            // First open: only the system permission prompt over the clean screen.
-            permissionBox.post { if (!hasPermission()) requestPermission() }
-        }
+        // Splash first (~1.2s, logo only), then permission prompt or folders.
+        mainScreen.visibility = View.GONE
+        permissionBox.visibility = View.GONE
+        splashBox.postDelayed({
+            if (isFinishing || isDestroyed) return@postDelayed
+            splashDone = true
+            splashBox.animate().alpha(0f).setDuration(220).withEndAction {
+                splashBox.visibility = View.GONE
+                if (hasPermission()) loadLibrary() else {
+                    showPermission()
+                    requestPermission()
+                }
+            }.start()
+        }, 1200)
     }
 
     override fun onResume() {
         super.onResume()
-        if (hasPermission() && allVideos.isNotEmpty()) render() // refresh resume bars
+        if (!splashDone) return
+        when {
+            hasPermission() && !libraryLoaded && !libraryLoading -> loadLibrary()
+            hasPermission() && libraryLoaded -> render() // refresh resume bars
+            !hasPermission() && libraryLoaded -> { libraryLoaded = false; showPermission() }
+        }
     }
 
     private fun applyThemeMode() {
@@ -201,22 +234,57 @@ class MainActivity : AppCompatActivity() {
 
     private fun hasPermission(): Boolean =
         ContextCompat.checkSelfPermission(this, mediaPermission()) ==
+            PackageManager.PERMISSION_GRANTED ||
+            (Build.VERSION.SDK_INT >= 34 &&
+                ContextCompat.checkSelfPermission(
+                    this, Manifest.permission.READ_MEDIA_VISUAL_USER_SELECTED
+                ) == PackageManager.PERMISSION_GRANTED)
+
+    private fun hasFullPermission(): Boolean =
+        ContextCompat.checkSelfPermission(this, mediaPermission()) ==
             PackageManager.PERMISSION_GRANTED
 
     private fun hasAudioPermission(): Boolean =
         ContextCompat.checkSelfPermission(this, audioPermission()) ==
             PackageManager.PERMISSION_GRANTED
 
-    private fun requestPermission() = permissionLauncher.launch(mediaPermission())
+    private fun requestPermission() {
+        permissionAsked = true
+        val perms = if (Build.VERSION.SDK_INT >= 34) {
+            arrayOf(
+                Manifest.permission.READ_MEDIA_VIDEO,
+                Manifest.permission.READ_MEDIA_VISUAL_USER_SELECTED
+            )
+        } else arrayOf(mediaPermission())
+        permissionLauncher.launch(perms)
+    }
 
     private fun showPermission() {
         permissionBox.visibility = View.VISIBLE
         mainScreen.visibility = View.GONE
+        val permanentlyDenied = permissionAsked &&
+            !shouldShowRequestPermissionRationale(mediaPermission())
+        findViewById<TextView>(R.id.permissionBody).setText(
+            if (permanentlyDenied) R.string.permission_denied_body else R.string.permission_body
+        )
+        findViewById<Button>(R.id.btnPermission).setText(
+            if (permanentlyDenied) R.string.permission_settings else R.string.permission_grant
+        )
+        // Before first prompt: minimal screen only. After denial: single button.
+        val showRecovery = permissionAsked
+        findViewById<View>(R.id.permissionBody).visibility = if (showRecovery) View.VISIBLE else View.GONE
+        findViewById<View>(R.id.btnPermission).visibility = if (showRecovery) View.VISIBLE else View.GONE
     }
 
     private fun loadLibrary(refreshAudio: Boolean = false) {
+        if (libraryLoading) return
+        libraryLoading = true
         permissionBox.visibility = View.GONE
         mainScreen.visibility = View.VISIBLE
+        if (!libraryLoaded) {
+            emptyLabel.setText(R.string.loading_library)
+            emptyLabel.visibility = View.VISIBLE
+        }
         lifecycleScope.launch {
             allVideos = withContext(Dispatchers.IO) { MediaRepo.loadVideos(this@MainActivity) }
             val lastSeen = lastLibrarySeenSec
@@ -230,6 +298,8 @@ class MainActivity : AppCompatActivity() {
             if (refreshAudio && allAudio != null && hasAudioPermission()) {
                 allAudio = withContext(Dispatchers.IO) { MediaRepo.loadAudio(this@MainActivity) }
             }
+            libraryLoaded = true
+            libraryLoading = false
             render()
         }
     }
@@ -246,6 +316,11 @@ class MainActivity : AppCompatActivity() {
     private fun onTabSelected(t: Tab) {
         exitSelection()
         openFolder = null
+        if (t != Tab.PRIVATE) privateUnlocked = false
+        if (query.isNotEmpty()) { searchBox.setText(""); query = "" }
+        if (t in listOf(Tab.FAVORITES, Tab.RECENT, Tab.PRIVATE) &&
+            allAudio == null && hasAudioPermission()
+        ) loadAudio()
         when (t) {
             Tab.AUDIO -> {
                 tab = t
@@ -303,7 +378,8 @@ class MainActivity : AppCompatActivity() {
         if (meOpen) emptyLabel.visibility = View.GONE
         titleLabel.text = when {
             meOpen -> getString(R.string.nav_me)
-            tab == Tab.FOLDERS && openFolder != null -> openFolder
+            tab == Tab.FOLDERS && openFolder != null ->
+                allVideos.firstOrNull { it.folderKey == openFolder }?.folder ?: openFolder
             tab == Tab.FOLDERS -> getString(R.string.tab_folders)
             tab == Tab.ALL -> getString(R.string.tab_all)
             tab == Tab.AUDIO -> getString(R.string.nav_music)
@@ -314,7 +390,12 @@ class MainActivity : AppCompatActivity() {
             else -> getString(R.string.tab_private)
         }
         updateBottomNav()
-        if (meOpen) { countLabel.text = ""; updateSelectionBar(); return }
+        val topActions = listOf(R.id.btnAll, R.id.btnSearch, R.id.btnGrid, R.id.btnSort)
+        topActions.forEach { findViewById<View>(it).visibility = if (meOpen) View.GONE else View.VISIBLE }
+        countLabel.visibility = if (meOpen) View.GONE else View.VISIBLE
+        if (meOpen) { updateSelectionBar(); return }
+        btnGrid.visibility =
+            if (tab == Tab.FOLDERS && openFolder == null && query.isEmpty()) View.GONE else View.VISIBLE
         val hidden = Prefs.hiddenFolders(this)
         val privateSet = Prefs.privateUris(this)
         // Private items never appear outside the Private tab.
@@ -323,11 +404,11 @@ class MainActivity : AppCompatActivity() {
 
         when (tab) {
             Tab.ALL -> showVideos(
-                sorted(publicVideos.filter { it.folder !in hidden && matchesQuery(it) }),
+                sorted(publicVideos.filter { it.folderKey !in hidden && it.folder !in hidden && matchesQuery(it) }),
                 R.string.empty_library
             )
             Tab.WHATSAPP -> showVideos(
-                sorted(publicVideos.filter { it.isWhatsApp && it.folder !in hidden && matchesQuery(it) }),
+                sorted(publicVideos.filter { it.isWhatsApp && it.folderKey !in hidden && it.folder !in hidden && matchesQuery(it) }),
                 R.string.empty_library
             )
             Tab.CONTINUE -> {
@@ -373,11 +454,11 @@ class MainActivity : AppCompatActivity() {
                 }
             }
             Tab.FOLDERS -> {
-                val base = publicVideos.filter { it.folder !in hidden && matchesQuery(it) }
+                val base = publicVideos.filter { it.folderKey !in hidden && it.folder !in hidden && matchesQuery(it) }
                 val folder = openFolder
                 if (folder == null && query.isNotEmpty()) showVideos(sorted(base), R.string.empty_library)
                 else if (folder == null) showFolders(base)
-                else showVideos(sorted(base.filter { it.folder == folder }), R.string.empty_library)
+                else showVideos(sorted(base.filter { it.folderKey == folder }), R.string.empty_library)
             }
         }
         updateSelectionBar()
@@ -392,7 +473,7 @@ class MainActivity : AppCompatActivity() {
     private fun showVideos(videos: List<VideoItem>, emptyRes: Int) {
         visibleItems = videos
         countLabel.text = if (tab == Tab.FOLDERS && openFolder != null) {
-            "$openFolder • " + getString(R.string.videos_count, videos.size)
+            getString(R.string.videos_count, videos.size)
         } else {
             getString(R.string.videos_count, videos.size)
         }
@@ -400,18 +481,34 @@ class MainActivity : AppCompatActivity() {
         emptyLabel.visibility = if (videos.isEmpty()) View.VISIBLE else View.GONE
         list.layoutManager = if (gridMode) GridLayoutManager(this, gridColumns())
         else LinearLayoutManager(this)
-        videoAdapter = VideoAdapter(videos)
+        videoAdapter = VideoAdapter(
+            videos, Prefs.allResumes(this), Prefs.favoriteUris(this)
+        )
         list.adapter = videoAdapter
     }
 
-    private data class FolderRow(val name: String, val items: List<VideoItem>, val newCount: Int)
+    private data class FolderRow(val name: String, val items: List<VideoItem>, val newCount: Int, val key: String = name)
 
     private fun showFolders(videos: List<VideoItem>) {
         visibleItems = emptyList()
-        val folders = videos.groupBy { it.folder }
-            .map { (name, items) -> FolderRow(name, items, items.count { it.uri.toString() in newVideoUris }) }
-            .sortedWith(compareByDescending<FolderRow> { it.items.size }.thenBy { it.name.lowercase() })
-        countLabel.text = getString(R.string.videos_count, videos.size)
+        val folders = videos.groupBy { it.folderKey }
+            .map { (key, items) ->
+                FolderRow(items.first().folder, items,
+                    items.count { it.uri.toString() in newVideoUris }, key)
+            }
+            .let { rows ->
+                when (sortMode) {
+                    1 -> rows.sortedBy { it.name.lowercase() }
+                    4 -> rows.sortedByDescending { it.name.lowercase() }
+                    2 -> rows.sortedByDescending { r -> r.items.sumOf { it.sizeBytes } }
+                    3 -> rows.sortedByDescending { r -> r.items.sumOf { it.durationMs } }
+                    else -> rows.sortedWith(
+                        compareByDescending<FolderRow> { it.items.size }
+                            .thenBy { it.name.lowercase() })
+                }
+            }
+        countLabel.text = getString(R.string.videos_count, videos.size) +
+            if (!hasFullPermission()) " • " + getString(R.string.limited_access) else ""
         emptyLabel.setText(R.string.empty_library)
         emptyLabel.visibility = if (folders.isEmpty()) View.VISIBLE else View.GONE
         list.layoutManager = LinearLayoutManager(this)
@@ -463,8 +560,13 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun openVideo(item: VideoItem) {
-        val queue = if (visibleItems.contains(item)) visibleItems else listOf(item)
-        val index = queue.indexOf(item).coerceAtLeast(0)
+        // Cap queue: intent extras with thousands of URIs can crash
+        // (TransactionTooLarge) on large libraries.
+        val full = if (visibleItems.contains(item)) visibleItems else listOf(item)
+        val fullIndex = full.indexOf(item).coerceAtLeast(0)
+        val from = maxOf(0, fullIndex - 100)
+        val queue = full.subList(from, minOf(full.size, from + 300))
+        val index = fullIndex - from
         val resume = Prefs.resumeFor(this, item.uri.toString())
         if (resumePrompt && resume != null && resume.posMs > 0) {
             AlertDialog.Builder(this)
@@ -1050,7 +1152,9 @@ class MainActivity : AppCompatActivity() {
     // ---------------- adapters ----------------
 
     private inner class VideoAdapter(
-        private val items: List<VideoItem>
+        private val items: List<VideoItem>,
+        private val resumes: Map<String, Prefs.Resume> = emptyMap(),
+        private val favorites: Set<String> = emptySet()
     ) : RecyclerView.Adapter<VideoAdapter.Holder>() {
 
         inner class Holder(v: View) : RecyclerView.ViewHolder(v) {
@@ -1075,9 +1179,9 @@ class MainActivity : AppCompatActivity() {
             val uri = item.uri.toString()
             holder.title.text = item.title
             holder.duration.text = formatDuration(item.durationMs)
-            val fav = if (Prefs.isFavorite(this@MainActivity, uri)) "★ " else ""
+            val fav = if (uri in favorites) "★ " else ""
             holder.meta.text = "$fav${item.folder} • ${formatSize(item.sizeBytes)}"
-            val resume = Prefs.resumeFor(this@MainActivity, uri)
+            val resume = resumes[uri]
             if (resume != null && resume.durMs > 0) {
                 holder.resumeBar.visibility = View.VISIBLE
                 holder.resumeBar.progress =
@@ -1100,9 +1204,9 @@ class MainActivity : AppCompatActivity() {
                     }
                 }
             }
-            holder.itemView.setOnClickListener { onVideoClicked(item, position) }
+            holder.itemView.setOnClickListener { onVideoClicked(item, holder.bindingAdapterPosition) }
             holder.itemView.setOnLongClickListener {
-                if (selectionMode) onVideoClicked(item, position)
+                if (selectionMode) onVideoClicked(item, holder.bindingAdapterPosition)
                 else showVideoMenu(item)
                 true
             }
@@ -1136,14 +1240,14 @@ class MainActivity : AppCompatActivity() {
             holder.badge.visibility = if (row.newCount > 0) View.VISIBLE else View.GONE
             holder.badge.text = if (row.newCount > 99) "99+" else row.newCount.toString()
             holder.itemView.setOnClickListener {
-                openFolder = row.name
+                openFolder = row.key
                 render()
             }
             holder.itemView.setOnLongClickListener {
                 AlertDialog.Builder(this@MainActivity)
                     .setMessage(getString(R.string.hide_folder_confirm, row.name))
                     .setPositiveButton(R.string.action_hide_folder) { _, _ ->
-                        Prefs.hideFolder(this@MainActivity, row.name)
+                        Prefs.hideFolder(this@MainActivity, row.key)
                         toast(getString(R.string.folder_hidden))
                         render()
                     }
@@ -1157,12 +1261,17 @@ class MainActivity : AppCompatActivity() {
 
 /** Small thumbnail cache — low-RAM friendly (bounded, 2 threads). */
 object ThumbLoader {
-    private val cache = LruCache<String, Bitmap>(64)
+    // ~8MB bitmap cache (low-RAM friendly), not 64 full bitmaps.
+    private val cache = object : LruCache<String, Bitmap>(8 * 1024) {
+        override fun sizeOf(key: String, value: Bitmap) = value.byteCount / 1024
+    }
     private val pool = Executors.newFixedThreadPool(2)
+    private val inFlight = mutableSetOf<String>()
 
     fun load(ctx: android.content.Context, item: VideoItem, cb: (Bitmap?) -> Unit) {
         val key = item.uri.toString()
         cache.get(key)?.let { cb(it); return }
+        synchronized(inFlight) { if (!inFlight.add(key)) return }
         pool.execute {
             val bmp: Bitmap? = try {
                 if (Build.VERSION.SDK_INT >= 29) {
@@ -1180,6 +1289,7 @@ object ThumbLoader {
                 null
             }
             if (bmp != null) cache.put(key, bmp)
+            synchronized(inFlight) { inFlight.remove(key) }
             android.os.Handler(android.os.Looper.getMainLooper()).post { cb(bmp) }
         }
     }

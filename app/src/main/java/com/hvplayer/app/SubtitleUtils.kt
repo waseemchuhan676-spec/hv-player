@@ -40,6 +40,11 @@ object SubtitleUtils {
             text.trimStart().startsWith("WEBVTT")
         if (delayMs != 0L) text = shiftTimestamps(text, delayMs)
 
+        // Clean old temp subtitle files so cache does not grow forever.
+        try {
+            ctx.cacheDir.listFiles { f -> f.name.startsWith("hv_sub_") }
+                ?.forEach { it.delete() }
+        } catch (e: Exception) { }
         val ext = if (isVtt) "vtt" else "srt"
         val out = File(ctx.cacheDir, "hv_sub_${System.currentTimeMillis()}.$ext")
         out.writeText(text, StandardCharsets.UTF_8)
@@ -73,20 +78,21 @@ object SubtitleUtils {
     }
 
     private val timeRegex =
-        Regex("""(\d{1,2}):(\d{2}):(\d{2})[,.](\d{1,3})""")
+        Regex("""(?:(\d{1,2}):)?(\d{2}):(\d{2})([,.])(\d{1,3})""")
 
     internal fun shiftTimestamps(text: String, delayMs: Long): String =
         timeRegex.replace(text) { m ->
-            val h = m.groupValues[1].toLong()
+            val h = m.groupValues[1].toLongOrNull() ?: 0L
             val min = m.groupValues[2].toLong()
             val sec = m.groupValues[3].toLong()
-            val msPart = m.groupValues[4].padEnd(3, '0').toLong()
+            val sep = m.groupValues[4] // keep '.' for VTT, ',' for SRT
+            val msPart = m.groupValues[5].padEnd(3, '0').toLong()
             var total = ((h * 60 + min) * 60 + sec) * 1000 + msPart + delayMs
             if (total < 0) total = 0
             val nh = total / 3_600_000
             val nm = (total % 3_600_000) / 60_000
             val ns = (total % 60_000) / 1000
             val nms = total % 1000
-            "%02d:%02d:%02d,%03d".format(nh, nm, ns, nms)
+            "%02d:%02d:%02d%s%03d".format(nh, nm, ns, sep, nms)
         }
 }

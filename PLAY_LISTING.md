@@ -72,3 +72,7 @@ ads in playback, Urdu subtitles, under 10 MB.
 - First open: clean permission screen + system prompt only; after Allow, all folders show automatically (no per-folder permission).
 - Folders home, bottom navigation Local / Music / Me, search, all-videos, grid/list, sort.
 - Clean light theme default: white background, navy text, grey folders, blue accent, red new-videos badge.
+
+## v0.3.1 review fixes
+Partial media access, duplicate folder names, double resume prompt,
+embedded Urdu Nastaliq, large-library performance.

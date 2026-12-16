@@ -162,3 +162,17 @@ Chromecast. EQ/boost drop in pure background after activity destroyed.
 - First open: clean permission screen + system prompt only; after Allow, all folders show automatically (no per-folder permission).
 - Folders home, bottom navigation Local / Music / Me, search, all-videos, grid/list, sort.
 - Clean light theme default: white background, navy text, grey folders, blue accent, red new-videos badge.
+
+## v0.3.1 review fixes
+- Android 14 partial (limited) media access supported; permanently-denied
+  permission opens app Settings; granting in Settings auto-loads library.
+- Folders grouped by relative path (duplicate names like WhatsApp Video in
+  two locations stay separate); folder sort works; search clears on tab change.
+- Double resume prompt fixed; embedded Urdu/Arabic subtitles use Nastaliq;
+  VTT subtitle delay keeps '.' timestamps; player top bar audio/subtitle/speed.
+- Large-library performance: thumbnail cache capped ~8MB, queue capped,
+  resume/favorite lookups cached per render. Private locks when leaving tab.
+
+## v0.3.2 splash flow
+
+- Beautiful logo splash (~1.2s, no buttons), then only system permission prompt if needed, then clean Folders. Returning users go splash → folders directly.

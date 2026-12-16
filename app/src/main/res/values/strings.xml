@@ -134,9 +134,14 @@
     <string name="set_private_pin">Private PIN change / remove</string>
     <string name="pin_change">PIN change karein</string>
     <string name="pin_remove">PIN remove karein</string>
-    <string name="about_version">Version 0.3.0</string>
+    <string name="about_version">Version 0.3.1</string>
     <string name="nav_local">Local</string>
     <string name="nav_music">Music</string>
     <string name="nav_me">Me</string>
+    <string name="permission_settings">Settings mein permission dein</string>
+    <string name="permission_denied_body">Permission ke baghair folders nahi dikh sakte. Neeche button se permission dein, ya Settings se allow karein.</string>
+    <string name="loading_library">Videos load ho rahi hain…</string>
+    <string name="no_tracks">Is video mein ye track nahi hai</string>
+    <string name="limited_access">Limited access — sirf chuni hui videos dikh rahi hain</string>
 </resources>
 

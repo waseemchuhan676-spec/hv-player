@@ -17,10 +17,14 @@ data class VideoItem(
     val path: String,
     val width: Int = 0,
     val height: Int = 0,
-    val isAudio: Boolean = false
+    val isAudio: Boolean = false,
+    /** Unique folder identity (relative path) — two folders can share a
+     *  display name, e.g. WhatsApp Video in two locations. */
+    val folderKey: String = folder
 ) {
     val isWhatsApp: Boolean
-        get() = path.contains("WhatsApp", ignoreCase = true)
+        get() = path.contains("WhatsApp", ignoreCase = true) ||
+            folderKey.contains("WhatsApp", ignoreCase = true)
 }
 
 /** MediaStore scan — only READ_MEDIA_VIDEO/AUDIO, no All Files Access. */
@@ -42,7 +46,8 @@ object MediaRepo {
             MediaStore.Video.Media.WIDTH,
             MediaStore.Video.Media.HEIGHT,
             @Suppress("DEPRECATION") MediaStore.Video.Media.DATA
-        )
+        ) + if (Build.VERSION.SDK_INT >= 29)
+            arrayOf(MediaStore.Video.Media.RELATIVE_PATH) else emptyArray()
         val out = mutableListOf<VideoItem>()
         try {
             ctx.contentResolver.query(
@@ -59,6 +64,8 @@ object MediaRepo {
                 val heightI = c.getColumnIndex(MediaStore.Video.Media.HEIGHT)
                 @Suppress("DEPRECATION")
                 val dataI = c.getColumnIndex(MediaStore.Video.Media.DATA)
+                val relI = if (Build.VERSION.SDK_INT >= 29)
+                    c.getColumnIndex(MediaStore.Video.Media.RELATIVE_PATH) else -1
                 while (c.moveToNext()) {
                     val id = c.getLong(idI)
                     val dur = c.getLong(durI)
@@ -73,7 +80,13 @@ object MediaRepo {
                         folder = c.getString(bucketI) ?: "Videos",
                         path = if (dataI >= 0) c.getString(dataI) ?: "" else "",
                         width = if (widthI >= 0) c.getInt(widthI) else 0,
-                        height = if (heightI >= 0) c.getInt(heightI) else 0
+                        height = if (heightI >= 0) c.getInt(heightI) else 0,
+                        folderKey = (if (relI >= 0) c.getString(relI) else null)
+                            ?.trim('/')?.takeIf { it.isNotEmpty() }
+                            ?: (if (dataI >= 0) c.getString(dataI) else null)
+                                ?.substringBeforeLast('/', "")
+                                ?.takeIf { it.isNotEmpty() }
+                            ?: (c.getString(bucketI) ?: "Videos")
                     )
                 }
             }
@@ -100,7 +113,10 @@ object MediaRepo {
             @Suppress("DEPRECATION") MediaStore.Audio.Media.DATA
         )
         // DURATION column exists on API 29+ only.
-        if (Build.VERSION.SDK_INT >= 29) cols.add(MediaStore.Audio.Media.DURATION)
+        if (Build.VERSION.SDK_INT >= 29) {
+            cols.add(MediaStore.Audio.Media.DURATION)
+            cols.add(MediaStore.Audio.Media.RELATIVE_PATH)
+        }
         val out = mutableListOf<VideoItem>()
         try {
             ctx.contentResolver.query(
@@ -119,6 +135,8 @@ object MediaRepo {
                     c.getColumnIndex(MediaStore.Audio.Media.DURATION) else -1
                 @Suppress("DEPRECATION")
                 val dataI = c.getColumnIndex(MediaStore.Audio.Media.DATA)
+                val relI = if (Build.VERSION.SDK_INT >= 29)
+                    c.getColumnIndex(MediaStore.Audio.Media.RELATIVE_PATH) else -1
                 while (c.moveToNext()) {
                     val id = c.getLong(idI)
                     val dur = if (durI >= 0) c.getLong(durI) else 0L
@@ -138,7 +156,9 @@ object MediaRepo {
                         folder = album?.takeIf { it.isNotBlank() }
                             ?: artist?.takeIf { it.isNotBlank() } ?: "Audio",
                         path = if (dataI >= 0) c.getString(dataI) ?: "" else "",
-                        isAudio = true
+                        isAudio = true,
+                        folderKey = (if (relI >= 0) c.getString(relI) else null)
+                            ?.trim('/')?.takeIf { it.isNotEmpty() } ?: "Audio"
                     )
                 }
             }

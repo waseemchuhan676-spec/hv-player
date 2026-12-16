@@ -17,7 +17,7 @@
             android:layout_width="84dp"
             android:layout_height="84dp"
             android:contentDescription="@string/app_name"
-            android:src="@drawable/ic_launcher" />
+            android:src="@drawable/ic_hv_play" android:background="@drawable/bg_logo" android:padding="18dp" />
 
         <TextView
             android:layout_width="wrap_content"
@@ -29,11 +29,13 @@
             android:textStyle="bold" />
 
         <TextView
+            android:id="@+id/permissionBody"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="14dp"
             android:gravity="center"
             android:text="@string/permission_body"
+            android:visibility="gone"
             android:textColor="?attr/colorOnSurfaceVariant"
             android:textSize="15sp" />
 
@@ -42,7 +44,8 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="28dp"
-            android:text="@string/permission_grant" />
+            android:text="@string/permission_grant"
+            android:visibility="gone" />
     </LinearLayout>
 
     <!-- Main clean home -->
@@ -142,10 +145,12 @@
                 android:textSize="14sp"
                 android:textStyle="bold" />
 
+            <HorizontalScrollView android:layout_width="wrap_content" android:layout_height="wrap_content" android:scrollbars="none"><LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal">
             <Button android:id="@+id/btnSelFavorite" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/action_favorite" />
             <Button android:id="@+id/btnSelShare" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/action_share" />
             <Button android:id="@+id/btnSelDelete" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/action_delete" />
             <Button android:id="@+id/btnSelCancel" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@android:string/cancel" />
+            </LinearLayout></HorizontalScrollView>
         </LinearLayout>
 
         <FrameLayout
@@ -216,5 +221,21 @@
                 <TextView android:id="@+id/navMeLabel" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/nav_me" android:textSize="12sp" />
             </LinearLayout>
         </LinearLayout>
+    </LinearLayout>
+
+    <!-- Splash: logo only, no buttons/options. -->
+    <LinearLayout
+        android:id="@+id/splashBox"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@drawable/bg_splash"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="36dp">
+        <FrameLayout android:layout_width="112dp" android:layout_height="112dp" android:background="@drawable/bg_logo" android:elevation="10dp">
+            <ImageView android:layout_width="58dp" android:layout_height="58dp" android:layout_gravity="center" android:contentDescription="@string/app_name" android:src="@drawable/ic_hv_play" />
+        </FrameLayout>
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="24dp" android:text="@string/app_name" android:textColor="#17233B" android:textSize="34sp" android:textStyle="bold" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:gravity="center" android:text="@string/tagline" android:textColor="#5B7A9D" android:textSize="15sp" />
     </LinearLayout>
 </FrameLayout>
