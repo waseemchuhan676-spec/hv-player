@@ -13,8 +13,6 @@
         app:show_buffering="when_playing"
         app:use_controller="false" />
 
-    <!-- Gesture layer: volume (right), brightness (left), seek (horizontal),
-         double-tap sides, long-press speed, pinch zoom + pan. -->
     <View
         android:id="@+id/gestureLayer"
         android:layout_width="match_parent"
@@ -31,55 +29,156 @@
         android:textSize="20sp"
         android:visibility="gone" />
 
-    <!-- Top bar -->
+    <!-- Top bar: back, title, audio / subtitles / decoder / more -->
     <LinearLayout
         android:id="@+id/topBar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_gravity="top"
-        android:background="#66000000"
+        android:background="@drawable/bg_gradient_top"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:padding="8dp">
+        android:paddingStart="4dp"
+        android:paddingEnd="8dp"
+        android:paddingTop="8dp"
+        android:paddingBottom="20dp">
 
-        <Button
+        <ImageButton
             android:id="@+id/btnBack"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:background="@android:color/transparent" android:minWidth="40dp" android:text="←" android:textColor="#FFFFFF" android:textSize="22sp" />
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Back"
+            android:padding="10dp"
+            android:src="@drawable/ic_p_back" />
 
         <TextView
             android:id="@+id/videoTitle"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginHorizontal="8dp"
+            android:layout_marginHorizontal="4dp"
             android:layout_weight="1"
             android:ellipsize="end"
-            android:maxLines="1"
+            android:maxLines="2"
             android:textColor="#FFFFFF"
             android:textSize="16sp" />
-        <Button
-            android:id="@+id/btnLock"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:background="@android:color/transparent" android:minWidth="0dp" android:text="@string/lock" android:textColor="#FFFFFF" />
 
-        <Button
-            android:id="@+id/btnMore"
+        <ImageButton
+            android:id="@+id/btnAudioTop"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/audio_track"
+            android:padding="10dp"
+            android:src="@drawable/ic_p_audio" />
+
+        <ImageButton
+            android:id="@+id/btnSubsTop"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/subtitle_track"
+            android:padding="10dp"
+            android:src="@drawable/ic_p_subs" />
+
+        <TextView
+            android:id="@+id/btnDecoder"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:background="@android:color/transparent" android:minWidth="40dp" android:text="⋮" android:textColor="#FFFFFF" android:textSize="22sp" />
+            android:layout_height="44dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Decoder"
+            android:gravity="center"
+            android:minWidth="44dp"
+            android:text="HW"
+            android:textColor="#FFFFFF"
+            android:textSize="15sp"
+            android:textStyle="bold" />
+
+        <ImageButton
+            android:id="@+id/btnMore"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="More"
+            android:padding="10dp"
+            android:src="@drawable/ic_p_more" />
     </LinearLayout>
 
-    <!-- Bottom controls -->
+    <!-- Quick circular translucent icon row -->
+    <LinearLayout
+        android:id="@+id/quickBar"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top|start"
+        android:layout_marginStart="16dp"
+        android:layout_marginTop="76dp"
+        android:orientation="horizontal">
+
+        <ImageButton
+            android:id="@+id/btnEq"
+            android:layout_width="52dp"
+            android:layout_height="52dp"
+            android:layout_marginEnd="12dp"
+            android:background="@drawable/bg_circle_btn"
+            android:contentDescription="Equalizer"
+            android:padding="14dp"
+            android:src="@drawable/ic_p_eq" />
+
+        <TextView
+            android:id="@+id/btnSpeed"
+            android:layout_width="52dp"
+            android:layout_height="52dp"
+            android:layout_marginEnd="12dp"
+            android:background="@drawable/bg_circle_btn"
+            android:contentDescription="@string/speed"
+            android:gravity="center"
+            android:text="1X"
+            android:textColor="#FFFFFF"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+
+        <ImageButton
+            android:id="@+id/btnShot"
+            android:layout_width="52dp"
+            android:layout_height="52dp"
+            android:layout_marginEnd="12dp"
+            android:background="@drawable/bg_circle_btn"
+            android:contentDescription="Screenshot"
+            android:padding="14dp"
+            android:src="@drawable/ic_p_camera" />
+
+        <ImageButton
+            android:id="@+id/btnAudio"
+            android:layout_width="52dp"
+            android:layout_height="52dp"
+            android:layout_marginEnd="12dp"
+            android:background="@drawable/bg_circle_btn"
+            android:contentDescription="@string/audio_track"
+            android:padding="14dp"
+            android:src="@drawable/ic_p_audio" />
+
+        <ImageButton
+            android:id="@+id/btnSubs"
+            android:layout_width="52dp"
+            android:layout_height="52dp"
+            android:background="@drawable/bg_circle_btn"
+            android:contentDescription="@string/subtitle_track"
+            android:padding="14dp"
+            android:src="@drawable/ic_p_subs" />
+    </LinearLayout>
+
+    <!-- Bottom: blue seek bar, lock, prev/play/next, aspect, PiP -->
     <LinearLayout
         android:id="@+id/bottomBar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_gravity="bottom"
-        android:background="#66000000"
+        android:background="@drawable/bg_gradient_bottom"
         android:orientation="vertical"
-        android:padding="8dp">
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:paddingTop="20dp"
+        android:paddingBottom="8dp">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -92,92 +191,99 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="0:00"
-                android:textColor="#FFFFFF" />
+                android:textColor="#FFFFFF"
+                android:textSize="13sp" />
 
-            <SeekBar android:progressTint="#42A5F5" android:thumbTint="#42A5F5"
+            <SeekBar
                 android:id="@+id/seekBar"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginHorizontal="8dp"
-                android:layout_weight="1" />
+                android:layout_weight="1"
+                android:progressTint="#42A5F5"
+                android:thumbTint="#42A5F5" />
 
             <TextView
                 android:id="@+id/timeTotal"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="0:00"
-                android:textColor="#FFFFFF" />
+                android:textColor="#FFFFFF"
+                android:textSize="13sp" />
         </LinearLayout>
 
-        <HorizontalScrollView
+        <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:scrollbars="none">
+            android:layout_height="56dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
 
-            <LinearLayout
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
+            <ImageButton
+                android:id="@+id/btnLock"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/lock"
+                android:padding="12dp"
+                android:src="@drawable/ic_p_lock" />
 
-                <Button
-                    android:id="@+id/btnPrev"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:background="@android:color/transparent" android:minWidth="48dp" android:text="⏮" android:textColor="#FFFFFF" android:textSize="20sp" />
+            <View
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_weight="1" />
 
-                <Button
-                    android:id="@+id/btnPlayPause"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:background="@android:color/transparent" android:minWidth="48dp" android:text="⏸" android:textColor="#FFFFFF" android:textSize="20sp" />
+            <ImageButton
+                android:id="@+id/btnPrev"
+                android:layout_width="52dp"
+                android:layout_height="52dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="Previous"
+                android:padding="12dp"
+                android:src="@drawable/ic_p_prev" />
 
-                <Button
-                    android:id="@+id/btnNext"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:background="@android:color/transparent" android:minWidth="48dp" android:text="⏭" android:textColor="#FFFFFF" android:textSize="20sp" />
+            <ImageButton
+                android:id="@+id/btnPlayPause"
+                android:layout_width="60dp"
+                android:layout_height="60dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="Play or pause"
+                android:padding="12dp"
+                android:src="@drawable/ic_p_pause" />
 
-                <Button
-                    android:id="@+id/btnAudio"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content" android:background="@android:color/transparent" android:minWidth="0dp" android:paddingHorizontal="10dp" android:textAllCaps="false" android:textColor="#90CAF9"
-                    android:text="@string/audio_track" />
+            <ImageButton
+                android:id="@+id/btnNext"
+                android:layout_width="52dp"
+                android:layout_height="52dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="Next"
+                android:padding="12dp"
+                android:src="@drawable/ic_p_next" />
 
-                <Button
-                    android:id="@+id/btnSubs"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content" android:background="@android:color/transparent" android:minWidth="0dp" android:paddingHorizontal="10dp" android:textAllCaps="false" android:textColor="#90CAF9"
-                    android:text="@string/subtitle_track" />
+            <View
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_weight="1" />
 
-                <Button
-                    android:id="@+id/btnSpeed"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content" android:background="@android:color/transparent" android:minWidth="0dp" android:paddingHorizontal="10dp" android:textAllCaps="false" android:textColor="#90CAF9"
-                    android:text="@string/speed" />
+            <ImageButton
+                android:id="@+id/btnAspect"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/aspect"
+                android:padding="12dp"
+                android:src="@drawable/ic_p_aspect" />
 
-                <Button
-                    android:id="@+id/btnAspect"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content" android:background="@android:color/transparent" android:minWidth="0dp" android:paddingHorizontal="10dp" android:textAllCaps="false" android:textColor="#90CAF9"
-                    android:text="@string/aspect" />
-
-                <Button
-                    android:id="@+id/btnBackground"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content" android:background="@android:color/transparent" android:minWidth="0dp" android:paddingHorizontal="10dp" android:textAllCaps="false" android:textColor="#90CAF9"
-                    android:text="@string/background_play" />
-
-                <Button
-                    android:id="@+id/btnPip"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content" android:background="@android:color/transparent" android:minWidth="0dp" android:paddingHorizontal="10dp" android:textAllCaps="false" android:textColor="#90CAF9"
-                    android:text="@string/pip" />
-            </LinearLayout>
-        </HorizontalScrollView>
+            <ImageButton
+                android:id="@+id/btnPip"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/pip"
+                android:padding="12dp"
+                android:src="@drawable/ic_p_pip" />
+        </LinearLayout>
     </LinearLayout>
 
-    <!-- Kids/screen lock: small unlock button, gestures ignored while shown. -->
     <Button
         android:id="@+id/btnUnlock"
         android:layout_width="wrap_content"

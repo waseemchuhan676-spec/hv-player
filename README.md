@@ -197,3 +197,8 @@ Permission screen par saaf likha hai: Allow all select karein, Select videos nah
 ## v0.3.5 permission choices + English UI
 - In-app permission screen: **Allow all** collects every video folder; **Choose files** shows selected videos only. No trip to Settings in the normal flow (small last-resort link only if Android blocks the prompt).
 - App UI is English by default; Urdu subtitle support remains.
+
+## v0.3.6 compact video list
+- Folder video list uses compact rows: 120x68 rounded thumbnail with
+  duration badge, title up to 3 lines, size/date subtitle, overflow menu.
+  Grid toggle keeps card layout. No ads.

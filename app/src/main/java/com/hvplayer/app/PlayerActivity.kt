@@ -53,6 +53,7 @@ import androidx.media3.ui.PlayerView
 import androidx.media3.ui.SubtitleView
 import com.google.common.util.concurrent.ListenableFuture
 import com.hvplayer.app.Prefs.autoPlayNext
+import com.hvplayer.app.Prefs.decoderMode
 import com.hvplayer.app.Prefs.doubleTapSec
 import com.hvplayer.app.Prefs.eqEnabled
 import com.hvplayer.app.Prefs.eqPreset
@@ -93,14 +94,15 @@ class PlayerActivity : AppCompatActivity() {
     private lateinit var gestureLayer: View
     private lateinit var topBar: View
     private lateinit var bottomBar: View
+    private lateinit var quickBar: View
     private lateinit var hint: TextView
     private lateinit var seekBar: SeekBar
     private lateinit var timeCurrent: TextView
     private lateinit var timeTotal: TextView
     private lateinit var titleView: TextView
-    private lateinit var btnPlayPause: Button
-    private lateinit var btnPrev: Button
-    private lateinit var btnNext: Button
+    private lateinit var btnPlayPause: ImageButton
+    private lateinit var btnPrev: ImageButton
+    private lateinit var btnNext: ImageButton
     private lateinit var btnUnlock: Button
 
     // Queue state. mediaUri/mediaTitle always describe the current item.
@@ -197,6 +199,7 @@ class PlayerActivity : AppCompatActivity() {
         gestureLayer = findViewById(R.id.gestureLayer)
         topBar = findViewById(R.id.topBar)
         bottomBar = findViewById(R.id.bottomBar)
+        quickBar = findViewById(R.id.quickBar)
         hint = findViewById(R.id.gestureHint)
         seekBar = findViewById(R.id.seekBar)
         timeCurrent = findViewById(R.id.timeCurrent)
@@ -359,7 +362,7 @@ class PlayerActivity : AppCompatActivity() {
 
     private val playerListener = object : Player.Listener {
         override fun onIsPlayingChanged(isPlaying: Boolean) {
-            btnPlayPause.text = if (isPlaying) "⏸" else "▶"
+            btnPlayPause.setImageResource(if (isPlaying) R.drawable.ic_p_pause else R.drawable.ic_p_play)
         }
 
         override fun onPlaybackStateChanged(state: Int) {
@@ -519,15 +522,25 @@ class PlayerActivity : AppCompatActivity() {
         findViewById<View>(R.id.btnAudio).setOnClickListener {
             showTrackPicker(C.TRACK_TYPE_AUDIO)
         }
+        findViewById<View>(R.id.btnAudioTop).setOnClickListener {
+            showTrackPicker(C.TRACK_TYPE_AUDIO)
+        }
         findViewById<View>(R.id.btnSubs).setOnClickListener { showSubtitleMenu() }
+        findViewById<View>(R.id.btnSubsTop).setOnClickListener { showSubtitleMenu() }
+        findViewById<View>(R.id.btnEq).setOnClickListener { showEqualizer() }
+        findViewById<View>(R.id.btnShot).setOnClickListener { takeScreenshot() }
+        val decoderBtn = findViewById<TextView>(R.id.btnDecoder)
+        decoderBtn.text = if (decoderMode == 1) "SW" else "HW"
+        decoderBtn.setOnClickListener {
+            val next = if (decoderMode == 1) 0 else 1
+            decoderMode = next
+            decoderBtn.text = if (next == 1) "SW" else "HW"
+            showHint(if (next == 1) "Software decoder (restart playback)" else "Hardware decoder (restart playback)")
+        }
         findViewById<View>(R.id.btnSpeed).setOnClickListener { showSpeedPicker() }
         findViewById<View>(R.id.btnAspect).setOnClickListener {
             resizeModeIndex = (resizeModeIndex + 1) % 5
             applyAspect()
-        }
-        findViewById<View>(R.id.btnBackground).setOnClickListener {
-            backgroundMode = true
-            moveTaskToBack(true)
         }
         findViewById<View>(R.id.btnPip).setOnClickListener { enterPip() }
         findViewById<View>(R.id.btnMore).setOnClickListener { showMoreMenu() }
@@ -630,6 +643,7 @@ class PlayerActivity : AppCompatActivity() {
         val v = if (visible) View.VISIBLE else View.GONE
         topBar.visibility = v
         bottomBar.visibility = v
+        quickBar.visibility = v
     }
 
     private fun scheduleHideControls() {
@@ -678,6 +692,7 @@ class PlayerActivity : AppCompatActivity() {
             "Mirror: ${if (mirrored) "On" else "Off"}",
             "Rotation: ${rotationLabels[rotationIndex]}",
             "Reset zoom",
+            "Background play",
             "Info"
         )
         AlertDialog.Builder(this)
@@ -713,7 +728,8 @@ class PlayerActivity : AppCompatActivity() {
                     }
                     9 -> cycleRotation()
                     10 -> resetZoom()
-                    11 -> showInfo()
+                    11 -> { backgroundMode = true; moveTaskToBack(true) }
+                    12 -> showInfo()
                 }
             }
             .show()
@@ -1344,6 +1360,8 @@ class PlayerActivity : AppCompatActivity() {
                 if (which < speeds.size) {
                     speedIndex = which
                     applySpeedPitch()
+                    findViewById<TextView>(R.id.btnSpeed).text =
+                        if (speeds[which] == 1f) "1X" else "${speeds[which]}X"
                     showHint("${speeds[which]}x")
                 } else {
                     showPitchPicker()

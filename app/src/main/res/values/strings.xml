@@ -48,6 +48,7 @@
     <string name="tab_private">Private</string>
     <string name="view_grid">Grid</string>
     <string name="view_list">List</string>
+    <string name="more_options">More options</string>
     <string name="sort_name_desc">Name Z–A</string>
     <string name="empty_generic">Nothing here yet</string>
     <string name="empty_favorites">No favorites yet. Long-press a video and tap Favorite.</string>

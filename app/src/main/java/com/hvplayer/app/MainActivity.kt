@@ -1260,12 +1260,18 @@ class MainActivity : AppCompatActivity() {
             val duration: TextView = v.findViewById(R.id.durationLabel)
             val check: TextView = v.findViewById(R.id.checkLabel)
             val resumeBar: ProgressBar = v.findViewById(R.id.resumeBar)
+            val overflow: ImageButton? = v.findViewById(R.id.btnOverflow)
         }
+
+        override fun getItemViewType(position: Int): Int = if (gridMode) 1 else 0
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): Holder =
             Holder(
-                LayoutInflater.from(parent.context)
-                    .inflate(R.layout.item_video, parent, false)
+                LayoutInflater.from(parent.context).inflate(
+                    if (viewType == 1) R.layout.item_video_grid
+                    else R.layout.item_video,
+                    parent, false
+                )
             )
 
         override fun getItemCount() = items.size
@@ -1276,7 +1282,13 @@ class MainActivity : AppCompatActivity() {
             holder.title.text = item.title
             holder.duration.text = formatDuration(item.durationMs)
             val fav = if (uri in favorites) "★ " else ""
-            holder.meta.text = "$fav${item.folder} • ${formatSize(item.sizeBytes)}"
+            val date = if (item.dateAddedSec > 0) {
+                SimpleDateFormat("dd MMM yyyy", Locale.getDefault())
+                    .format(Date(item.dateAddedSec * 1000))
+            } else {
+                item.folder
+            }
+            holder.meta.text = "$fav${formatSize(item.sizeBytes)} • $date"
             val resume = resumes[uri]
             if (resume != null && resume.durMs > 0) {
                 holder.resumeBar.visibility = View.VISIBLE
@@ -1301,6 +1313,10 @@ class MainActivity : AppCompatActivity() {
                 }
             }
             holder.itemView.setOnClickListener { onVideoClicked(item, holder.bindingAdapterPosition) }
+            holder.overflow?.setOnClickListener {
+                if (selectionMode) onVideoClicked(item, holder.bindingAdapterPosition)
+                else showVideoMenu(item)
+            }
             holder.itemView.setOnLongClickListener {
                 if (selectionMode) onVideoClicked(item, holder.bindingAdapterPosition)
                 else showVideoMenu(item)
