@@ -35,7 +35,6 @@
             android:layout_marginTop="14dp"
             android:gravity="center"
             android:text="@string/permission_body"
-            android:visibility="gone"
             android:textColor="?attr/colorOnSurfaceVariant"
             android:textSize="15sp" />
 
@@ -44,7 +43,41 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="28dp"
-            android:text="@string/permission_grant"
+            android:text="@string/permission_grant" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:gravity="center"
+            android:text="@string/permission_allow_all_note"
+            android:textColor="?attr/colorOnSurfaceVariant"
+            android:textSize="13sp" />
+
+        <Button
+            android:id="@+id/btnChooseFiles"
+            style="?attr/materialButtonOutlinedStyle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="18dp"
+            android:text="@string/permission_choose_files" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:gravity="center"
+            android:text="@string/permission_choose_note"
+            android:textColor="?attr/colorOnSurfaceVariant"
+            android:textSize="13sp" />
+
+        <Button
+            android:id="@+id/btnOpenSettings"
+            style="?attr/materialButtonOutlinedStyle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:text="@string/permission_settings"
             android:visibility="gone" />
     </LinearLayout>
 

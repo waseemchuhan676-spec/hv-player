@@ -1,4 +1,4 @@
-# HV Player — Halka Video Player
+# HV Player — Lightweight Video Player
 
 Offline-first Android video player. **Playback mein zero ads**, Urdu
 subtitles (Nastaliq + RTL + Windows-1256 auto-encoding), dual-audio
@@ -192,3 +192,8 @@ READ_MEDIA_VISUAL_USER_SELECTED kabhi request nahi hota (one-by-one selected
 picker). Manifest mein sirf purani limited grant detect karne ke liye hai taake
 user ko Settings > Permissions > Videos > Allow all ki rahnumai milay.
 Permission screen par saaf likha hai: Allow all select karein, Select videos nahi.
+
+
+## v0.3.5 permission choices + English UI
+- In-app permission screen: **Allow all** collects every video folder; **Choose files** shows selected videos only. No trip to Settings in the normal flow (small last-resort link only if Android blocks the prompt).
+- App UI is English by default; Urdu subtitle support remains.

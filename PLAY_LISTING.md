@@ -76,3 +76,8 @@ ads in playback, Urdu subtitles, under 10 MB.
 ## v0.3.1 review fixes
 Partial media access, duplicate folder names, double resume prompt,
 embedded Urdu Nastaliq, large-library performance.
+
+
+## v0.3.5 permission choices + English UI
+- In-app permission screen: **Allow all** collects every video folder; **Choose files** shows selected videos only. No trip to Settings in the normal flow (small last-resort link only if Android blocks the prompt).
+- App UI is English by default; Urdu subtitle support remains.

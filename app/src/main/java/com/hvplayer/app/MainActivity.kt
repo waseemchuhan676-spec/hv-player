@@ -100,9 +100,29 @@ class MainActivity : AppCompatActivity() {
 
     private val permissionLauncher =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-            // Only full READ_MEDIA_VIDEO counts. Limited/selected access is
-            // not enough for a folders library, so guide the user to Allow all.
-            if (granted && hasFullPermission()) loadLibrary() else showPermission()
+            if (granted && hasFullPermission()) loadLibrary()
+            else if (hasLimitedPermission() || chosenUris().isNotEmpty()) loadLibrary()
+            else showPermission()
+        }
+
+    private val limitedPermissionLauncher =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+            if (granted || hasLimitedPermission() || hasFullPermission()) loadLibrary()
+            else showPermission()
+        }
+
+    private val chooseFilesLauncher =
+        registerForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
+            if (uris.isNotEmpty()) {
+                uris.forEach { uri ->
+                    try {
+                        contentResolver.takePersistableUriPermission(
+                            uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    } catch (e: Exception) { }
+                }
+                saveChosenUris((chosenUris() + uris.map { it.toString() }).distinct())
+                loadLibrary()
+            } else if (!hasPermission()) showPermission()
         }
 
     private val audioPermissionLauncher =
@@ -136,20 +156,9 @@ class MainActivity : AppCompatActivity() {
         searchBox = findViewById(R.id.searchBox)
         splashBox = findViewById(R.id.splashBox)
 
-        findViewById<View>(R.id.btnPermission).setOnClickListener {
-            if (hasLimitedPermission() ||
-                (permissionAsked && !shouldShowRequestPermissionRationale(mediaPermission()))) {
-                // Permanently denied: system prompt will not show again.
-                try {
-                    startActivity(
-                        Intent(
-                            android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-                            AndroidUri.parse("package:$packageName")
-                        )
-                    )
-                } catch (e: Exception) { requestPermission() }
-            } else requestPermission()
-        }
+        findViewById<View>(R.id.btnPermission).setOnClickListener { requestPermission() }
+        findViewById<View>(R.id.btnChooseFiles).setOnClickListener { chooseFiles() }
+        findViewById<View>(R.id.btnOpenSettings).setOnClickListener { openAppSettings() }
         findViewById<View>(R.id.btnAll).setOnClickListener {
             meOpen = false; openFolder = null
             onTabSelected(if (tab == Tab.ALL) Tab.FOLDERS else Tab.ALL)
@@ -171,9 +180,9 @@ class MainActivity : AppCompatActivity() {
         findViewById<View>(R.id.meSettings).setOnClickListener { showSettings() }
         findViewById<View>(R.id.btnSort).setOnClickListener { showSort() }
         findViewById<View>(R.id.limitedBanner).setOnClickListener {
-            // Re-requesting from limited access reopens the one-by-one picker.
-            // App Settings is the reliable upgrade path: Videos -> Allow all.
-            openAppSettings()
+            // Upgrade in-app first; Settings is only a last-resort link on
+            // the permission screen if Android blocks the prompt.
+            requestPermission()
         }
         btnGrid.setOnClickListener {
             gridMode = !gridMode
@@ -205,7 +214,7 @@ class MainActivity : AppCompatActivity() {
             splashDone = true
             splashBox.animate().alpha(0f).setDuration(220).withEndAction {
                 splashBox.visibility = View.GONE
-                if (hasFullPermission()) loadLibrary() else showPermission()
+                if (hasPermission()) loadLibrary() else showPermission()
             }.start()
         }, 1200)
         // Auto-detect new videos (WhatsApp download, camera, etc.)
@@ -267,15 +276,23 @@ class MainActivity : AppCompatActivity() {
         if (Build.VERSION.SDK_INT >= 33) Manifest.permission.READ_MEDIA_AUDIO
         else Manifest.permission.READ_EXTERNAL_STORAGE
 
-    // Full access only: permission ka matlab tamam mobile videos hain.
-    private fun hasPermission(): Boolean = hasFullPermission()
+    private fun hasPermission(): Boolean =
+        hasFullPermission() || hasLimitedPermission() || chosenUris().isNotEmpty()
+
+    private fun chosenUris(): List<String> =
+        getSharedPreferences("hv_prefs", MODE_PRIVATE)
+            .getStringSet("chosen_video_uris", emptySet())?.toList() ?: emptyList()
+
+    private fun saveChosenUris(uris: List<String>) {
+        getSharedPreferences("hv_prefs", MODE_PRIVATE).edit()
+            .putStringSet("chosen_video_uris", uris.toSet()).apply()
+    }
 
     private fun hasFullPermission(): Boolean =
         ContextCompat.checkSelfPermission(this, mediaPermission()) ==
             PackageManager.PERMISSION_GRANTED
 
-    // Detection only (existing installs that chose selected videos).
-    // This permission is never requested by the app.
+    // Selected-videos access, requested only when the user taps Choose files.
     private fun hasLimitedPermission(): Boolean =
         Build.VERSION.SDK_INT >= 34 && !hasFullPermission() &&
             ContextCompat.checkSelfPermission(
@@ -296,32 +313,54 @@ class MainActivity : AppCompatActivity() {
 
     private fun requestPermission() {
         permissionAsked = true
-        // Request ONLY full video access. Never request
-        // READ_MEDIA_VISUAL_USER_SELECTED: that is the one-by-one
-        // selected-videos picker the user does not want.
         permissionLauncher.launch(mediaPermission())
+    }
+
+    private fun chooseFiles() {
+        if (Build.VERSION.SDK_INT >= 34) {
+            limitedPermissionLauncher.launch(
+                Manifest.permission.READ_MEDIA_VISUAL_USER_SELECTED)
+        } else {
+            chooseFilesLauncher.launch(arrayOf("video/*"))
+        }
+    }
+
+    private fun chosenItems(): List<VideoItem> = chosenUris().mapNotNull { raw ->
+        val uri = AndroidUri.parse(raw)
+        var name = "Video"
+        var size = 0L
+        try {
+            contentResolver.query(uri, null, null, null, null)?.use { c ->
+                if (c.moveToFirst()) {
+                    val nameI = c.getColumnIndex(android.provider.OpenableColumns.DISPLAY_NAME)
+                    val sizeI = c.getColumnIndex(android.provider.OpenableColumns.SIZE)
+                    if (nameI >= 0) c.getString(nameI)?.let { name = it }
+                    if (sizeI >= 0) size = c.getLong(sizeI)
+                }
+            }
+        } catch (e: Exception) { return@mapNotNull null }
+        VideoItem(
+            id = raw.hashCode().toLong(), uri = uri, title = name,
+            durationMs = 0L, sizeBytes = size, dateAddedSec = 0L,
+            folder = "Selected files", path = name, folderKey = "Selected files"
+        )
     }
 
     private fun showPermission() {
         permissionBox.visibility = View.VISIBLE
         mainScreen.visibility = View.GONE
-        val permanentlyDenied = permissionAsked &&
+        val permanentlyDenied = permissionAsked && !hasLimitedPermission() &&
             !shouldShowRequestPermissionRationale(mediaPermission())
-        val limited = hasLimitedPermission()
         findViewById<TextView>(R.id.permissionBody).setText(
             when {
-                limited -> R.string.permission_limited_body
+                hasLimitedPermission() -> R.string.permission_limited_body
                 permanentlyDenied -> R.string.permission_denied_body
                 else -> R.string.permission_body
             }
         )
-        findViewById<Button>(R.id.btnPermission).setText(
-            if (limited || permanentlyDenied) R.string.permission_settings
-            else R.string.permission_grant
-        )
-        // Clear Allow-all guidance is always visible before the system prompt.
-        findViewById<View>(R.id.permissionBody).visibility = View.VISIBLE
-        findViewById<View>(R.id.btnPermission).visibility = View.VISIBLE
+        findViewById<Button>(R.id.btnPermission).setText(R.string.permission_grant)
+        findViewById<View>(R.id.btnOpenSettings).visibility =
+            if (permanentlyDenied) View.VISIBLE else View.GONE
     }
 
     private fun loadLibrary(refreshAudio: Boolean = false) {
@@ -334,7 +373,13 @@ class MainActivity : AppCompatActivity() {
             emptyLabel.visibility = View.VISIBLE
         }
         lifecycleScope.launch {
-            allVideos = withContext(Dispatchers.IO) { MediaRepo.loadVideos(this@MainActivity) }
+            allVideos = withContext(Dispatchers.IO) {
+                val scanned = if (hasFullPermission() || hasLimitedPermission()) {
+                    MediaRepo.loadVideos(this@MainActivity)
+                } else emptyList()
+                val known = scanned.map { it.uri.toString() }.toSet()
+                scanned + chosenItems().filter { it.uri.toString() !in known }
+            }
             val lastSeen = lastLibrarySeenSec
             newVideoUris = if (lastSeen > 0) {
                 allVideos.filter { it.dateAddedSec > lastSeen }.map { it.uri.toString() }.toSet()
@@ -443,7 +488,7 @@ class MainActivity : AppCompatActivity() {
         topActions.forEach { findViewById<View>(it).visibility = if (meOpen) View.GONE else View.VISIBLE }
         countLabel.visibility = if (meOpen) View.GONE else View.VISIBLE
         findViewById<View>(R.id.limitedBanner).visibility =
-            if (!meOpen && hasLimitedPermission()) View.VISIBLE else View.GONE
+            if (!meOpen && !hasFullPermission()) View.VISIBLE else View.GONE
         if (meOpen) { updateSelectionBar(); return }
         btnGrid.visibility =
             if (tab == Tab.FOLDERS && openFolder == null && query.isEmpty()) View.GONE else View.VISIBLE
