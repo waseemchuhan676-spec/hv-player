@@ -99,3 +99,7 @@ video from where it stopped. Still zero ads in playback, under 10 MB.
 
 - Playback fix: videos that failed with a runtime-check error now retry
   automatically with simpler audio/decoder settings.
+
+
+## v0.3.11
+Permanent signing key for local + CI builds; updates install over the old app (one last uninstall when switching from debug-signed builds).

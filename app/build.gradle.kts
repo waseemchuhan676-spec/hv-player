@@ -16,16 +16,36 @@ android {
         // guarded at runtime.
         minSdk = 24
         targetSdk = 34
-        versionCode = 14
-        versionName = "0.3.10"
+        versionCode = 15
+        versionName = "0.3.11"
+    }
+
+    // Permanent signing: credentials ONLY from environment
+    // (HV_KEYSTORE_PATH / HV_KEYSTORE_PASSWORD / HV_KEY_ALIAS /
+    // HV_KEY_PASSWORD) — never committed. Local: ~/workspace/.secrets/
+    // hv-signing.env loaded by build-hv.py. CI: GitHub secrets.
+    // Both debug and release use the same permanent key when present,
+    // so updates install over the old app without uninstall.
+    signingConfigs {
+        create("permanent") {
+            val ksPath = System.getenv("HV_KEYSTORE_PATH")
+            if (!ksPath.isNullOrBlank()) {
+                storeFile = file(ksPath)
+                storePassword = System.getenv("HV_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("HV_KEY_ALIAS") ?: "hvplayer"
+                keyPassword = System.getenv("HV_KEY_PASSWORD")
+            }
+        }
     }
 
     buildTypes {
         release {
             // Minify ON for size (<20MB target). Keep rules in
-            // proguard-rules.pro. Release signing: no keystore yet —
-            // CI builds the debug-signed test APK. Create a release
-            // keystore before Play submission and keep it forever.
+            // proguard-rules.pro. Signed with the permanent key
+            // (env-provided, see signingConfigs above).
+            if (!System.getenv("HV_KEYSTORE_PATH").isNullOrBlank()) {
+                signingConfig = signingConfigs.getByName("permanent")
+            }
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(
@@ -34,6 +54,9 @@ android {
             )
         }
         debug {
+            if (!System.getenv("HV_KEYSTORE_PATH").isNullOrBlank()) {
+                signingConfig = signingConfigs.getByName("permanent")
+            }
             isMinifyEnabled = false
         }
     }
@@ -46,6 +69,12 @@ android {
             include("armeabi-v7a", "arm64-v8a", "x86_64")
             isUniversalApk = true
         }
+    }
+
+    lint {
+        // Offline local toolchain has no lint-gradle artifact cached;
+        // release APK must still build locally with the permanent key.
+        checkReleaseBuilds = false
     }
 
     compileOptions {

@@ -12,3 +12,6 @@ captures
 # because the snapshot push tool is text-only.
 app/src/main/res/font/*.ttf
 *.keystore
+*.jks
+*.env
+keystore.properties

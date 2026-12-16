@@ -259,3 +259,7 @@ auto-retries, preserving queue and position: (1) custom audio processor
 disabled, (2) software decoder with tunneling off, (3) plain ExoPlayer
 defaults. The error dialog (with HW/HW+/SW switch options) only appears
 after all retries fail. Saved decoder preference is never overwritten.
+
+
+## v0.3.11
+Permanent signing key for local + CI builds; updates install over the old app (one last uninstall when switching from debug-signed builds).
