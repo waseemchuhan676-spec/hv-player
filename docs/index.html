@@ -4,17 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>HV Player — Lightweight Video Player | Offline, Urdu Subtitles, No Ads in Playback</title>
-<meta name="description" content="HV Player — a 9.3 MB offline Android video player. No ads in playback, Urdu subtitles in Nastaliq, dual-audio language memory, a separate WhatsApp section, and resume exactly where you left off.">
+<meta name="description" content="HV Player — a 3.3 MB offline Android video player. No ads in playback, Urdu subtitles in Nastaliq, dual-audio language memory, a separate WhatsApp section, and resume exactly where you left off.">
 <link rel="canonical" href="https://waseemchuhan676-spec.github.io/hv-player/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="HV Player — Lightweight Video Player">
 <meta property="og:locale" content="en_US">
-<meta property="og:description" content="Offline video player with no ads in playback and Urdu subtitles in Nastaliq. Only 9.3 MB.">
+<meta property="og:description" content="Offline video player with no ads in playback and Urdu subtitles in Nastaliq. Only 3.3 MB.">
 <meta property="og:url" content="https://waseemchuhan676-spec.github.io/hv-player/">
 <meta name="twitter:card" content="summary">
 <meta name="theme-color" content="#0b1020">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"SoftwareApplication","name":"HV Player — Lightweight Video Player","inLanguage":"en","operatingSystem":"Android 7.0+","applicationCategory":"MultimediaApplication","fileSize":"9.3MB","softwareVersion":"0.3.11","downloadUrl":"https://github.com/waseemchuhan676-spec/hv-player/releases/download/v0.3.11/hvplayer.apk","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Offline Android video player — no ads in playback, Urdu subtitles in Nastaliq, remembers your dual-audio language and resumes videos where you left off."}
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"HV Player — Lightweight Video Player","inLanguage":"en","operatingSystem":"Android 7.0+","applicationCategory":"MultimediaApplication","fileSize":"3.3MB","softwareVersion":"0.3.11","downloadUrl":"https://github.com/waseemchuhan676-spec/hv-player/releases/download/v0.3.11/hvplayer.apk","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Offline Android video player — no ads in playback, Urdu subtitles in Nastaliq, remembers your dual-audio language and resumes videos where you left off."}
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -86,12 +86,13 @@ footer nav{margin-left:auto;display:flex;gap:20px;padding:0}
 footer a{color:var(--muted);text-decoration:none}
 @media(max-width:760px){.hero-grid{grid-template-columns:1fr}.hero{padding:44px 0}nav .links{display:none}}
 </style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Does HV Player have ads?", "acceptedAnswer": {"@type": "Answer", "text": "No. No ads appear while playing, pausing or closing a video. That's the identity of this player."}}, {"@type": "Question", "name": "Does it need internet?", "acceptedAnswer": {"@type": "Answer", "text": "Not for phone videos \u2014 it works 100% offline. Internet is only needed to play an online link."}}, {"@type": "Question", "name": "Why did Urdu subtitles appear reversed in other players?", "acceptedAnswer": {"@type": "Answer", "text": "Old Urdu files use Windows-1256 encoding. HV Player detects the encoding itself and shows them right-to-left in Nastaliq, correctly."}}, {"@type": "Question", "name": "How do I pick Urdu audio in a dual-audio movie?", "acceptedAnswer": {"@type": "Answer", "text": "Choose Urdu from the audio track menu in the player. In the next dual-audio video, HV Player will select Urdu automatically."}}, {"@type": "Question", "name": "Do my videos or data go anywhere?", "acceptedAnswer": {"@type": "Answer", "text": "No. Only the essential permissions above are requested, there's no account or tracking, and videos stay on your phone."}}, {"@type": "Question", "name": "Picture plays but there's no sound?", "acceptedAnswer": {"@type": "Answer", "text": "Some MKV files contain AC3/DTS audio, which isn't supported yet \u2014 it's planned for a future version. If another audio track exists, switch to it from the menu."}}, {"@type": "Question", "name": "When will it be on the Play Store?", "acceptedAnswer": {"@type": "Answer", "text": "A Play Store release is planned after the test version. Until then, download the APK from here."}}]}</script>
 </head>
 <body>
 <header><div class="wrap"><nav>
 <a class="logo" href="#"><span class="mark">▶</span>HV Player</a>
 <div class="links">
-<a href="#features">Features</a><a href="#urdu">Urdu Subtitles</a><a href="#permissions">Permissions</a><a href="#download">Download</a><a href="#faq">FAQ</a>
+<a href="#features">Features</a><a href="#urdu">Urdu Subtitles</a><a href="#permissions">Permissions</a><a href="#download">Download</a><a href="#faq">FAQ</a> <a href="privacy.html">Privacy Policy</a>
 </div>
 </nav></div></header>
 
@@ -105,7 +106,7 @@ footer a{color:var(--muted);text-decoration:none}
 <a class="btn ghost" href="#features">See features</a>
 </div>
 <div class="stats">
-<div><b>9.3 MB</b><span>APK size</span></div>
+<div><b>3.3 MB</b><span>APK size</span></div>
 <div><b>0 ads</b><span>during playback</span></div>
 <div><b>100% offline</b><span>phone videos</span></div>
 <div><b>0 tracking</b><span>no account, no analytics</span></div>
@@ -128,7 +129,7 @@ footer a{color:var(--muted);text-decoration:none}
 <p class="lead">Big players are stuffed with ads, accounts and clutter. HV Player does one job — your video, played well.</p>
 <div class="grid">
 <div class="card"><div class="ic">🚫</div><h3>No ads in playback</h3><p>No ads while playing, pausing or closing a video. A film is a film, not an ad break.</p></div>
-<div class="card"><div class="ic">🪶</div><h3>Only 9.3 MB, lightweight</h3><p>Small size, smooth even on low-RAM phones. Saves storage and battery.</p></div>
+<div class="card"><div class="ic">🪶</div><h3>Only 3.3 MB, lightweight</h3><p>Small size, smooth even on low-RAM phones. Saves storage and battery.</p></div>
 <div class="card"><div class="ic">💬</div><h3>WhatsApp videos, separate</h3><p>WhatsApp videos live in their own section — no digging through gallery clutter.</p></div>
 <div class="card"><div class="ic">⏯️</div><h3>Resume where you left off</h3><p>Close the app or restart the phone — the video picks up exactly where you stopped.</p></div>
 <div class="card"><div class="ic">👆</div><h3>Easy gestures</h3><p>Slide right for volume, left for brightness, double-tap for ±10 seconds, long-press for 2x speed.</p></div>
@@ -158,7 +159,7 @@ footer a{color:var(--muted);text-decoration:none}
 <h2>Three steps, that's it</h2>
 <p class="lead">Install, allow permission, play.</p>
 <div class="steps">
-<div class="step"><div class="n">1</div><h3>Download the APK</h3><p>Download the 9.3 MB file from the button below.</p></div>
+<div class="step"><div class="n">1</div><h3>Download the APK</h3><p>Download the 3.3 MB file from the button below.</p></div>
 <div class="step"><div class="n">2</div><h3>Install it</h3><p>Open the file and install. This is a test version; Play Store release is coming soon.</p></div>
 <div class="step"><div class="n">3</div><h3>Play a video</h3><p>Allow media permission — library, folders and the WhatsApp section are ready.</p></div>
 </div>
@@ -174,7 +175,7 @@ footer a{color:var(--muted);text-decoration:none}
 <tr><td>Subtitles</td><td>Embedded tracks, external .srt / .vtt, Urdu Nastaliq + right-to-left</td></tr>
 <tr><td>Speed</td><td>0.25x – 3x, pitch control, A-B repeat, sleep timer</td></tr>
 <tr><td>Online links</td><td>Play direct MP4 / HLS links</td></tr>
-<tr><td>Size / Android</td><td>9.3 MB · Android 7.0 or newer</td></tr>
+<tr><td>Size / Android</td><td>3.3 MB · Android 7.0 or newer</td></tr>
 <tr><td>AC3 / DTS audio</td><td>Not yet — planned for a future version. Until then you get a clear message, not silent video.</td></tr>
 </table>
 </div></section>
@@ -198,7 +199,7 @@ footer a{color:var(--muted);text-decoration:none}
 <section class="download" id="download"><div class="wrap">
 <h2>Try it now — free</h2>
 <p class="lead" style="margin:0 auto 28px">Test version v0.3.11 is ready. Send feedback and we'll make it better.</p>
-<a class="btn" href="https://github.com/waseemchuhan676-spec/hv-player/releases/download/v0.3.11/hvplayer.apk">⬇ HV Player APK (9.3 MB)</a>
+<a class="btn" href="https://github.com/waseemchuhan676-spec/hv-player/releases/download/v0.3.11/hvplayer.apk">⬇ HV Player APK (3.3 MB)</a>
 <p class="note">Android 7.0+ · Test version · Source code: <a href="https://github.com/waseemchuhan676-spec/hv-player">View on GitHub</a></p>
 </div></section>
 
