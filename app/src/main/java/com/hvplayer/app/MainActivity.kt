@@ -106,6 +106,8 @@ class MainActivity : AppCompatActivity() {
     private lateinit var titleLabel: TextView
     private lateinit var searchBox: EditText
     private var videoAdapter: VideoAdapter? = null
+    private var resumeFabItem: VideoItem? = null
+    private var resumeFabPosMs: Long = 0L
 
     private val permissionLauncher =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
@@ -165,6 +167,17 @@ class MainActivity : AppCompatActivity() {
         searchBox = findViewById(R.id.searchBox)
         splashBox = findViewById(R.id.splashBox)
         findViewById<View>(R.id.btnFolderBack).setOnClickListener { onBackPressed() }
+        findViewById<View>(R.id.btnResumeFab).setOnClickListener { playLastVideo() }
+        findViewById<View>(R.id.btnResumeFab).setOnLongClickListener {
+            val item = resumeFabItem ?: return@setOnLongClickListener false
+            toast(
+                if (resumeFabPosMs > 0) {
+                    item.title + " • " + getString(
+                        R.string.resume_from, formatDuration(resumeFabPosMs))
+                } else item.title
+            )
+            true
+        }
         findViewById<View>(R.id.miniBar).setOnClickListener { openMiniPlayer() }
         findViewById<View>(R.id.miniPlay).setOnClickListener {
             val c = miniPlayer ?: return@setOnClickListener
@@ -431,6 +444,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun showPermission() {
+        findViewById<View>(R.id.btnResumeFab).visibility = View.GONE
         permissionBox.visibility = View.VISIBLE
         mainScreen.visibility = View.GONE
         val permanentlyDenied = permissionAsked && !hasLimitedPermission() &&
@@ -575,7 +589,7 @@ class MainActivity : AppCompatActivity() {
         countLabel.visibility = if (meOpen) View.GONE else View.VISIBLE
         findViewById<View>(R.id.limitedBanner).visibility =
             if (!meOpen && !hasFullPermission()) View.VISIBLE else View.GONE
-        if (meOpen) { updateSelectionBar(); return }
+        if (meOpen) { updateResumeFab(); updateSelectionBar(); return }
         btnGrid.visibility =
             if (tab == Tab.FOLDERS && openFolder == null && query.isEmpty()) View.GONE else View.VISIBLE
         val hidden = Prefs.hiddenFolders(this)
@@ -643,7 +657,68 @@ class MainActivity : AppCompatActivity() {
                 else showVideos(sorted(base.filter { it.folderKey == folder }), R.string.empty_library)
             }
         }
+        updateResumeFab()
         updateSelectionBar()
+    }
+
+    // Floating play button on Folders home: last played video, resumed.
+    private fun updateResumeFab() {
+        val fab = findViewById<ImageButton>(R.id.btnResumeFab)
+        val onFoldersHome = !meOpen && tab == Tab.FOLDERS && openFolder == null &&
+            query.isEmpty() && !selectionMode && libraryLoaded
+        if (!onFoldersHome) {
+            resumeFabItem = null
+            fab.visibility = View.GONE
+            return
+        }
+        val hidden = Prefs.hiddenFolders(this)
+        val privateSet = Prefs.privateUris(this)
+        val candidates = allVideos.filter {
+            it.uri.toString() !in privateSet &&
+                it.folderKey !in hidden && it.folder !in hidden
+        }
+        val byUri = candidates.associateBy { it.uri.toString() }
+        // Newest resume entry that still exists on the phone wins;
+        // otherwise fall back to the most recent video played.
+        val resumeEntry = Prefs.allResumes(this).entries
+            .filter { it.key in byUri }
+            .maxByOrNull { it.value.updated }
+        val item: VideoItem?
+        val pos: Long
+        if (resumeEntry != null) {
+            item = byUri[resumeEntry.key]
+            pos = resumeEntry.value.posMs
+        } else {
+            item = Prefs.recentUris(this).firstNotNullOfOrNull { byUri[it] }
+            pos = item?.let { Prefs.resumeFor(this, it.uri.toString())?.posMs } ?: 0L
+        }
+        resumeFabItem = item
+        resumeFabPosMs = pos
+        if (item == null) {
+            fab.visibility = View.GONE
+        } else {
+            fab.visibility = View.VISIBLE
+            fab.contentDescription = getString(R.string.resume_last_video) + ": " + item.title
+        }
+    }
+
+    private fun playLastVideo() {
+        val item = resumeFabItem ?: return
+        val hidden = Prefs.hiddenFolders(this)
+        val privateSet = Prefs.privateUris(this)
+        val folderItems = sorted(allVideos.filter {
+            it.folderKey == item.folderKey &&
+                it.uri.toString() !in privateSet &&
+                it.folderKey !in hidden && it.folder !in hidden
+        })
+        val full = if (folderItems.contains(item)) folderItems else listOf(item)
+        val fullIndex = full.indexOf(item).coerceAtLeast(0)
+        val from = maxOf(0, fullIndex - 100)
+        val queue = full.subList(from, minOf(full.size, from + 300))
+        launchPlayer(
+            item, queue, fullIndex - from,
+            if (resumeFabPosMs > 0) resumeFabPosMs else null
+        )
     }
 
     private fun gridColumns(): Int =

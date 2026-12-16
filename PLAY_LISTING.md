@@ -90,3 +90,7 @@ Grid view remains available. No ads.
 Select decoder HW / HW+ / SW, audio output Stereo/Mono/Left/Right,
 Music player screen (tap a song, it plays), minimize to mini player
 on Back/Home. Still zero ads in playback, under 10 MB.
+
+## v0.3.9 update notes (draft)
+Floating play button on the Folders home screen resumes your last
+video from where it stopped. Still zero ads in playback, under 10 MB.

@@ -240,3 +240,10 @@ Permission screen par saaf likha hai: Allow all select karein, Select videos nah
 - Clear top-left back arrow (56dp) in player, Music player and folder
   screens. Back from Music keeps music playing with mini bar +
   notification; tap mini bar to reopen without restarting the song.
+
+## v0.3.9 floating resume play button
+- Big blue circular floating play button bottom-right on Folders home
+  (above the bottom nav). Tap plays the last played video from its
+  saved resume position; long-press shows its title and resume time.
+- Hidden when there is no last video, the file was deleted, or outside
+  Folders home (search, open folder, Music, Me, selection mode).

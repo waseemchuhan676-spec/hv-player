@@ -84,6 +84,7 @@
     <string name="resume_title">Resume playback?</string>
     <string name="resume_message">\"%1$s\" stopped at %2$s.</string>
     <string name="resume_yes">Resume</string>
+    <string name="resume_last_video">Play last video</string>
     <string name="start_over">Start over</string>
     <string name="info_title">Video info</string>
     <string name="info_body">Name: %1$s\nFolder: %2$s\nPath: %3$s\nDuration: %4$s\nSize: %5$s\nResolution: %6$s\nAdded: %7$s</string>
