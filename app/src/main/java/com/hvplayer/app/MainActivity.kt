@@ -5,6 +5,9 @@ import android.app.Activity
 import android.app.RecoverableSecurityException
 import android.content.ContentValues
 import android.content.Intent
+import android.database.ContentObserver
+import android.os.Handler
+import android.os.Looper
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.Color
@@ -74,6 +77,9 @@ class MainActivity : AppCompatActivity() {
     private var libraryLoading = false
     private var permissionAsked = false
     private var splashDone = false
+    private var lastLoadMs = 0L
+    private var limitedBannerTapped = false
+    private var mediaObserver: ContentObserver? = null
     private lateinit var splashBox: View
 
     private var selectionMode = false
@@ -161,6 +167,18 @@ class MainActivity : AppCompatActivity() {
         findViewById<View>(R.id.meUrl).setOnClickListener { showUrlDialog() }
         findViewById<View>(R.id.meSettings).setOnClickListener { showSettings() }
         findViewById<View>(R.id.btnSort).setOnClickListener { showSort() }
+        findViewById<View>(R.id.limitedBanner).setOnClickListener {
+            if (!limitedBannerTapped) {
+                limitedBannerTapped = true
+                requestPermission() // Android 14 picker offers Allow all
+            } else {
+                try {
+                    startActivity(Intent(
+                        android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                        AndroidUri.parse("package:$packageName")))
+                } catch (e: Exception) { requestPermission() }
+            }
+        }
         btnGrid.setOnClickListener {
             gridMode = !gridMode
             updateGridButton()
@@ -197,6 +215,28 @@ class MainActivity : AppCompatActivity() {
                 }
             }.start()
         }, 1200)
+        // Auto-detect new videos (WhatsApp download, camera, etc.)
+        mediaObserver = object : ContentObserver(Handler(Looper.getMainLooper())) {
+            override fun onChange(selfChange: Boolean) {
+                if (splashDone && hasPermission() && libraryLoaded &&
+                    System.currentTimeMillis() - lastLoadMs > 3000
+                ) loadLibrary()
+            }
+        }
+        try {
+            contentResolver.registerContentObserver(
+                MediaStore.Video.Media.EXTERNAL_CONTENT_URI, true, mediaObserver!!)
+            if (Build.VERSION.SDK_INT >= 29) {
+                contentResolver.registerContentObserver(
+                    MediaStore.Files.getContentUri(MediaStore.VOLUME_EXTERNAL),
+                    true, mediaObserver!!)
+            }
+        } catch (e: Exception) { }
+    }
+
+    override fun onDestroy() {
+        mediaObserver?.let { try { contentResolver.unregisterContentObserver(it) } catch (e: Exception) {} }
+        super.onDestroy()
     }
 
     override fun onResume() {
@@ -204,6 +244,8 @@ class MainActivity : AppCompatActivity() {
         if (!splashDone) return
         when {
             hasPermission() && !libraryLoaded && !libraryLoading -> loadLibrary()
+            hasPermission() && libraryLoaded &&
+                System.currentTimeMillis() - lastLoadMs > 15000 -> loadLibrary()
             hasPermission() && libraryLoaded -> render() // refresh resume bars
             !hasPermission() && libraryLoaded -> { libraryLoaded = false; showPermission() }
         }
@@ -300,6 +342,7 @@ class MainActivity : AppCompatActivity() {
             }
             libraryLoaded = true
             libraryLoading = false
+            lastLoadMs = System.currentTimeMillis()
             render()
         }
     }
@@ -393,6 +436,8 @@ class MainActivity : AppCompatActivity() {
         val topActions = listOf(R.id.btnAll, R.id.btnSearch, R.id.btnGrid, R.id.btnSort)
         topActions.forEach { findViewById<View>(it).visibility = if (meOpen) View.GONE else View.VISIBLE }
         countLabel.visibility = if (meOpen) View.GONE else View.VISIBLE
+        findViewById<View>(R.id.limitedBanner).visibility =
+            if (!meOpen && hasPermission() && !hasFullPermission()) View.VISIBLE else View.GONE
         if (meOpen) { updateSelectionBar(); return }
         btnGrid.visibility =
             if (tab == Tab.FOLDERS && openFolder == null && query.isEmpty()) View.GONE else View.VISIBLE

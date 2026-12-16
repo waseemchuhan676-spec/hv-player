@@ -143,5 +143,6 @@
     <string name="loading_library">Videos load ho rahi hain…</string>
     <string name="no_tracks">Is video mein ye track nahi hai</string>
     <string name="limited_access">Limited access — sirf chuni hui videos dikh rahi hain</string>
+    <string name="limited_banner">Sirf chuni hui videos dikh rahi hain — tamam videos ke liye yahan dabakar Allow all karein</string>
 </resources>
 

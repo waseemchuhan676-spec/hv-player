@@ -176,3 +176,11 @@ Chromecast. EQ/boost drop in pure background after activity destroyed.
 ## v0.3.2 splash flow
 
 - Beautiful logo splash (~1.2s, no buttons), then only system permission prompt if needed, then clean Folders. Returning users go splash → folders directly.
+
+## v0.3.3 video detection
+One media permission, maximum Android-allowed detection: all external
+volumes (phone + SD card), Video collection + Files collection by video
+extension (mp4/mkv/avi/mov/webm/3gp/m4v/ts/m2ts/flv/wmv/rmvb/mpg/mpeg/
+vob/asf/f4v...), deduped, auto-refresh via ContentObserver + on resume.
+No All Files Access. Android-hidden folders (.nomedia, other apps'
+private folders) cannot be detected with media permission — by design.

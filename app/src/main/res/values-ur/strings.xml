@@ -143,5 +143,6 @@
     <string name="loading_library">ویڈیوز لوڈ ہو رہی ہیں…</string>
     <string name="no_tracks">اس ویڈیو میں یہ ٹریک نہیں ہے</string>
     <string name="limited_access">محدود رسائی — صرف چنی ہوئی ویڈیوز دکھ رہی ہیں</string>
+    <string name="limited_banner">صرف چنی ہوئی ویڈیوز دکھ رہی ہیں — تمام ویڈیوز کے لیے یہاں دبا کر Allow all کریں</string>
 </resources>
 

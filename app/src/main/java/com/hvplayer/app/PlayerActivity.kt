@@ -519,11 +519,6 @@ class PlayerActivity : AppCompatActivity() {
         findViewById<View>(R.id.btnAudio).setOnClickListener {
             showTrackPicker(C.TRACK_TYPE_AUDIO)
         }
-        findViewById<View>(R.id.btnAudioTop).setOnClickListener {
-            showTrackPicker(C.TRACK_TYPE_AUDIO)
-        }
-        findViewById<View>(R.id.btnSubsTop).setOnClickListener { showSubtitleMenu() }
-        findViewById<View>(R.id.btnSpeedTop).setOnClickListener { showSpeedPicker() }
         findViewById<View>(R.id.btnSubs).setOnClickListener { showSubtitleMenu() }
         findViewById<View>(R.id.btnSpeed).setOnClickListener { showSpeedPicker() }
         findViewById<View>(R.id.btnAspect).setOnClickListener {
