@@ -1,0 +1,19 @@
+name: Bootstrap
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack
+        run: |
+          tar xzf hv-source-v020.tgz --exclude=.github/workflows/build-apk.yml --exclude=docs
+          rm hv-source-v020.tgz .github/workflows/bootstrap.yml
+          git config user.name "hv-player-ci"
+          git config user.email "actions@github.com"
+          git add -A
+          git commit -m "HV Player v0.2.0 MX parity" || echo "nothing"
+          git push
