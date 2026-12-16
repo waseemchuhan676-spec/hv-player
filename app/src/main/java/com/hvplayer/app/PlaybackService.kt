@@ -59,9 +59,10 @@ class PlaybackService : MediaSessionService() {
         //  HW  = platform hardware decoders in default order.
         //  HW+ = hardware decoders first + extension renderers
         //        preferred (EXTENSION_RENDERER_MODE_PREFER) +
-        //        tunneling requested + decoder fallback. Extension
-        //        renderers only help if an extension (e.g. FFmpeg)
-        //        is bundled; none is bundled yet. Tunneling is
+        //        tunneling requested + decoder fallback. The FFmpeg
+        //        extension IS bundled (AC3/EAC3/DTS); HW/SW use
+        //        EXTENSION_RENDERER_MODE_ON so it fills gaps the
+        //        platform decoders cannot handle. Tunneling is
         //        device-dependent and can bypass audio processing
         //        (channel mapping / EQ) and subtitle rendering on
         //        some devices; ExoPlayer falls back when the device
@@ -95,7 +96,7 @@ class PlaybackService : MediaSessionService() {
                 if (mode == Prefs.DECODER_HW_PLUS) {
                     DefaultRenderersFactory.EXTENSION_RENDERER_MODE_PREFER
                 } else {
-                    DefaultRenderersFactory.EXTENSION_RENDERER_MODE_OFF
+                    DefaultRenderersFactory.EXTENSION_RENDERER_MODE_ON
                 }
             )
         if (mode != Prefs.DECODER_HW) {
@@ -121,8 +122,9 @@ class PlaybackService : MediaSessionService() {
                 .build()
         }
         val player = if (retry.plainDefaults) {
-            // Last resort: completely plain ExoPlayer defaults.
-            ExoPlayer.Builder(this).build()
+            // Last resort: plain defaults + FFmpeg extension renderers
+            // (so AC3/DTS still decode), no custom audio processor.
+            ExoPlayer.Builder(this).setRenderersFactory(renderersFactory).build()
         } else ExoPlayer.Builder(this)
             .setRenderersFactory(renderersFactory)
             .setTrackSelector(trackSelector)

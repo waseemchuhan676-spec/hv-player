@@ -42,7 +42,9 @@ import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.hvplayer.app.Prefs.audioChannelMode
+import com.hvplayer.app.Prefs.autoCheckUpdates
 import com.hvplayer.app.Prefs.autoPlayNext
+import com.hvplayer.app.Prefs.lastUpdateCheckMs
 import com.hvplayer.app.Prefs.decoderMode
 import com.hvplayer.app.Prefs.doubleTapSec
 import com.hvplayer.app.Prefs.gestureBrightness
@@ -213,6 +215,8 @@ class MainActivity : AppCompatActivity() {
         findViewById<View>(R.id.mePrivate).setOnClickListener { meOpen = false; onTabSelected(Tab.PRIVATE) }
         findViewById<View>(R.id.meUrl).setOnClickListener { showUrlDialog() }
         findViewById<View>(R.id.meSettings).setOnClickListener { showSettings() }
+        findViewById<View>(R.id.meUpdate).setOnClickListener { checkForUpdates(manual = true) }
+        maybeAutoCheckUpdates()
         findViewById<View>(R.id.btnSort).setOnClickListener { showSort() }
         findViewById<View>(R.id.limitedBanner).setOnClickListener {
             // Upgrade in-app first; Settings is only a last-resort link on
@@ -362,6 +366,67 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun toast(msg: String) = Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
+
+    // ---- self-update (GitHub Releases; one Install tap, Android rule) ----
+    private fun maybeAutoCheckUpdates() {
+        if (!autoCheckUpdates) return
+        val now = System.currentTimeMillis()
+        if (now - lastUpdateCheckMs < 12 * 60 * 60 * 1000L) return
+        lastUpdateCheckMs = now
+        checkForUpdates(manual = false)
+    }
+
+    private fun checkForUpdates(manual: Boolean) {
+        lifecycleScope.launch {
+            val release = withContext(Dispatchers.IO) { AutoUpdater.fetchLatest() }
+            if (isFinishing || isDestroyed) return@launch
+            val current = try {
+                packageManager.getPackageInfo(packageName, 0).versionName ?: "0"
+            } catch (e: Exception) { "0" }
+            when {
+                release == null -> if (manual) toast(getString(R.string.update_failed))
+                AutoUpdater.isNewer(release.version, current) -> {
+                    AlertDialog.Builder(this@MainActivity)
+                        .setTitle(getString(R.string.update_available, release.version))
+                        .setMessage(getString(R.string.update_body))
+                        .setPositiveButton(R.string.update_now) { _, _ ->
+                            downloadAndInstall(release)
+                        }
+                        .setNegativeButton(R.string.update_later, null)
+                        .show()
+                }
+                manual -> toast(getString(R.string.update_none))
+            }
+        }
+    }
+
+    private fun downloadAndInstall(release: AutoUpdater.Release) {
+        if (!AutoUpdater.canInstall(this)) {
+            toast(getString(R.string.update_allow_install))
+            AutoUpdater.openInstallPermission(this)
+            return
+        }
+        val progress = AlertDialog.Builder(this)
+            .setTitle(getString(R.string.update_available, release.version))
+            .setMessage(getString(R.string.update_downloading, 0))
+            .setCancelable(false)
+            .create()
+        progress.show()
+        lifecycleScope.launch {
+            val apk = withContext(Dispatchers.IO) {
+                AutoUpdater.download(this@MainActivity, release.apkUrl) { pct ->
+                    runOnUiThread {
+                        if (!isFinishing) progress.setMessage(
+                            getString(R.string.update_downloading, pct))
+                    }
+                }
+            }
+            progress.dismiss()
+            if (isFinishing || isDestroyed) return@launch
+            if (apk != null) AutoUpdater.install(this@MainActivity, apk)
+            else toast(getString(R.string.update_failed))
+        }
+    }
 
     // ---------------- permissions / loading ----------------
 
@@ -1344,6 +1409,12 @@ class MainActivity : AppCompatActivity() {
             },
             getString(R.string.set_unhide_folders) to { showUnhideFolders() },
             getString(R.string.set_private_pin) to { showPrivatePinSettings() },
+            getString(R.string.set_auto_check_updates) to {
+                pickToggle(R.string.set_auto_check_updates, autoCheckUpdates) {
+                    autoCheckUpdates = it
+                }
+            },
+            getString(R.string.check_updates) to { checkForUpdates(manual = true) },
             getString(R.string.about_version) to {
                 AlertDialog.Builder(this)
                     .setTitle(R.string.app_name)

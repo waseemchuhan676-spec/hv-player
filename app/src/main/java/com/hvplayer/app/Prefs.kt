@@ -139,6 +139,15 @@ object Prefs {
         get() = prefs(this).getBoolean("resume_prompt", true)
         set(v) = prefs(this).edit().putBoolean("resume_prompt", v).apply()
 
+    /** Check GitHub for a newer HV Player on launch (default ON). */
+    var Context.autoCheckUpdates: Boolean
+        get() = prefs(this).getBoolean("auto_check_updates", true)
+        set(v) = prefs(this).edit().putBoolean("auto_check_updates", v).apply()
+
+    var Context.lastUpdateCheckMs: Long
+        get() = prefs(this).getLong("last_update_check_ms", 0L)
+        set(v) = prefs(this).edit().putLong("last_update_check_ms", v).apply()
+
     var Context.autoPlayNext: Boolean
         get() = prefs(this).getBoolean("auto_play_next", true)
         set(v) = prefs(this).edit().putBoolean("auto_play_next", v).apply()

@@ -237,6 +237,7 @@
                     <Button android:id="@+id/meWhatsApp" style="?attr/materialButtonOutlinedStyle" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="8dp" android:text="@string/tab_whatsapp" />
                     <Button android:id="@+id/mePrivate" style="?attr/materialButtonOutlinedStyle" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="8dp" android:text="@string/tab_private" />
                     <Button android:id="@+id/meUrl" style="?attr/materialButtonOutlinedStyle" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="8dp" android:text="@string/play_url" />
+                    <Button android:id="@+id/meUpdate" style="?attr/materialButtonOutlinedStyle" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="8dp" android:text="@string/check_updates" />
                     <Button android:id="@+id/meSettings" style="?attr/materialButtonOutlinedStyle" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/settings" />
                 </LinearLayout>
             </ScrollView>

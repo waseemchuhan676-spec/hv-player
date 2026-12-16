@@ -16,8 +16,8 @@ android {
         // guarded at runtime.
         minSdk = 24
         targetSdk = 34
-        versionCode = 15
-        versionName = "0.3.11"
+        versionCode = 16
+        versionName = "0.4.0"
     }
 
     // Permanent signing: credentials ONLY from environment
@@ -78,6 +78,7 @@ android {
     }
 
     compileOptions {
+        isCoreLibraryDesugaringEnabled = true
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
@@ -92,6 +93,7 @@ android {
 }
 
 dependencies {
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.0.4")
     implementation("androidx.core:core-ktx:1.13.1")
     implementation("androidx.appcompat:appcompat:1.7.0")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.0")
@@ -100,14 +102,15 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1")
 
     // AndroidX Media3 (ExoPlayer). All Media3 artifacts share one version.
-    // NOTE: AC3/EAC3/DTS audio needs the Media3 FFmpeg decoder extension,
-    // which is NOT published to Maven Central and must be built manually
-    // (LGPL build only). See README "FFmpeg audio plan". Until then the app
-    // shows a clear error + audio-track switch instead of silent video.
+    // AC3/EAC3/DTS: Jellyfin's Media3 FFmpeg decoder extension
+    // (org.jellyfin.media3, GPL-3.0, matches Media3 1.3.1). Native
+    // libffmpegJNI.so includes ac3/eac3/dca decoders. Source:
+    // https://github.com/jellyfin/jellyfin-androidx-media
     val media3Version = "1.3.1"
     implementation("androidx.media3:media3-exoplayer:$media3Version")
     implementation("androidx.media3:media3-ui:$media3Version")
     implementation("androidx.media3:media3-exoplayer-hls:$media3Version")
     implementation("androidx.media3:media3-exoplayer-dash:$media3Version")
     implementation("androidx.media3:media3-session:$media3Version")
+    implementation("org.jellyfin.media3:media3-ffmpeg-decoder:1.3.1+2")
 }

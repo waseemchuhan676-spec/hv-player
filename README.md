@@ -263,3 +263,13 @@ after all retries fail. Saved decoder preference is never overwritten.
 
 ## v0.3.11
 Permanent signing key for local + CI builds; updates install over the old app (one last uninstall when switching from debug-signed builds).
+
+## v0.4.0
+- AC3/EAC3/DTS audio via Jellyfin Media3 FFmpeg decoder extension
+  (org.jellyfin.media3:media3-ffmpeg-decoder:1.3.1+2, GPL-3.0;
+  source https://github.com/jellyfin/jellyfin-androidx-media).
+  Extension renderers ON in HW/SW, PREFER in HW+.
+- Auto-update: checks GitHub latest release on launch (12h throttle,
+  setting default ON, Me > Check for updates), downloads APK with
+  progress, launches system installer. Android requires one user
+  tap on Install for non-Play apps; unknown-apps permission guided.
