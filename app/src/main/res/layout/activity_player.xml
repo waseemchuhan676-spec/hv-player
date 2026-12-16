@@ -14,7 +14,7 @@
         app:use_controller="false" />
 
     <!-- Gesture layer: volume (right), brightness (left), seek (horizontal),
-         double-tap sides ±10s, long-press 2x. -->
+         double-tap sides, long-press speed, pinch zoom + pan. -->
     <View
         android:id="@+id/gestureLayer"
         android:layout_width="match_parent"
@@ -64,6 +64,12 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/lock" />
+
+        <Button
+            android:id="@+id/btnMore"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="⋮ More" />
     </LinearLayout>
 
     <!-- Bottom controls -->
@@ -116,10 +122,22 @@
                 android:orientation="horizontal">
 
                 <Button
+                    android:id="@+id/btnPrev"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="⏮" />
+
+                <Button
                     android:id="@+id/btnPlayPause"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="⏸" />
+
+                <Button
+                    android:id="@+id/btnNext"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="⏭" />
 
                 <Button
                     android:id="@+id/btnAudio"
@@ -160,11 +178,18 @@
         </HorizontalScrollView>
     </LinearLayout>
 
+    <!-- Kids/screen lock: small unlock button, gestures ignored while shown. -->
     <Button
         android:id="@+id/btnUnlock"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_gravity="center"
+        android:layout_gravity="bottom|center_horizontal"
+        android:layout_marginBottom="40dp"
+        android:minHeight="36dp"
+        android:minWidth="0dp"
+        android:paddingHorizontal="14dp"
+        android:paddingVertical="4dp"
         android:text="@string/unlock"
+        android:textSize="14sp"
         android:visibility="gone" />
 </FrameLayout>

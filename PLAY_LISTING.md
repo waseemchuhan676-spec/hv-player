@@ -60,3 +60,9 @@ Urdu captions walay screenshots alag set (ur listing ke liye).
 - Title/description mein MX/VLC/MAX brand terms kabhi nahi (trademark).
 - Jo feature nahi, wo na likhein (4K/all-format/downloader waaday nahi).
 - Fake reviews kabhi nahi.
+
+## v0.2.0 update notes (draft)
+MX-level features, HV style: folders/grid/favorites/private PIN/audio
+library, pinch zoom, A-B repeat, sleep timer, equalizer + 200% volume
+boost, screenshot, shuffle/repeat queue, subtitle styling — still zero
+ads in playback, Urdu subtitles, under 10 MB.

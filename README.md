@@ -84,6 +84,41 @@ Local build (agar SDK ho): `gradle assembleDebug`
 - [ ] Online link (direct mp4/HLS) chale
 - [ ] APK size note karein (target <20MB)
 
+## Local build (VM) — verified 16 Dec 2026
+
+GitHub repo ke baghair bhi isi VM mein test APK ban jata hai. Toolchain
+`~/workspace/tools/` mein persistent hai (LiteTube/HV dono ke liye reusable):
+
+- JDK: `~/workspace/tools/jdk17` (Temurin 17, Adoptium)
+- Android SDK: `~/workspace/tools/android-sdk` (platform-tools,
+  platforms;android-34, build-tools;34.0.0; licences accepted)
+- Gradle: `~/workspace/tools/gradle/gradle-8.7`
+- `local.properties` mein `sdk.dir` set hai.
+
+Ek command se build:
+
+```
+python3 ~/workspace/tools/build-hv.py assembleDebug
+# APK: app/build/outputs/apk/debug/app-universal-debug.apk
+```
+
+VM quirks (script in sab sambhalta hai): Java ki direct TCP is VM mein
+denied hai, is liye Gradle daemon + online dependency download nahi chalta.
+Dependencies `~/workspace/tools/fetch-deps.py` se (approved HTTP proxy se)
+`~/workspace/tools/local-maven/` mein pre-fetch hain aur Gradle
+`--offline --no-daemon` in-process chalta hai
+(`~/workspace/tools/gradle-home/init.gradle` local repo lagata hai).
+Nayi dependency add ho to pehle `fetch-deps.py` ke SEEDS mein daal kar
+chalayein, ya `python3 ~/workspace/tools/resolve-loop.py assembleDebug`
+khud missing artifacts fetch kar leta hai.
+Nastaliq font CI wala hi step: Google Fonts se
+`app/src/main/res/font/noto_nastaliq_urdu.ttf` (OFL).
+
+Pehla local build 16 Dec 2026: **BUILD SUCCESSFUL**, koi compile error
+nahi (sirf `onBackPressed` deprecation warnings, MainActivity.kt:176/181).
+Universal debug APK **9.16 MB** (<20MB target), versionName 0.1.0 /
+versionCode 1, minSdk 24, font APK ke andar verified.
+
 ## Play Store se pehle
 
 - targetSdk 36 (31 Aug 2026 rule) + AGP bump, edge-to-edge test.
@@ -92,3 +127,32 @@ Local build (agar SDK ho): `gradle assembleDebug`
 - Foreground service media-playback declaration + demo video.
 - Listing draft: `PLAY_LISTING.md` (English + Urdu).
 - Pehle installs LiteTube audience se; har negative review ka personal jawab.
+
+## v0.2.0 — MX-level functional parity (16 Dec 2026)
+
+Functional parity only; HV identity/branding, zero ads in playback,
+Urdu Nastaliq subtitles, universal debug APK 9.3 MB (<20MB).
+
+Library: tabs All/Folders/WhatsApp/Continue/Recent/Favorites/Audio/
+Private (PIN), folder thumbnails+count+size, list/grid toggle, sort,
+search, hide folder, favorites, private folder, rename/delete/share,
+multi-select, video info, audio section, network stream URL,
+resume prompt.
+Player: HW decoding + SW-prefer fallback toggle (applies on service
+restart), gestures volume (to 200% boost)/brightness/seek, pinch
+zoom+pan, configurable double-tap, long-press speed, speed+pitch,
+A-B repeat, sleep timer, aspect Fit/Fill/Zoom/16:9/4:3, rotation,
+screen/Kids lock, PiP, background play, next/prev queue,
+shuffle/repeat, screenshot to Pictures/HVPlayer, equalizer presets +
+volume boost, audio/subtitle track menus, subtitle styling
+(size/color/background/position), subtitle delay (external .srt/.vtt),
+frame step, mirror/flip.
+Settings: decoder, gesture toggles, double-tap seconds, subtitle
+defaults, theme dark/light/system, app language EN/UR, preferred
+audio/subtitle language, resume prompt, autoplay next, private PIN.
+
+Not yet: AC3/EAC3/DTS (FFmpeg LGPL extension plan above — clear error
++ track switch meanwhile), online subtitle search (OpenSubtitles API
+key needed), chapters (Media3 1.3.1 has no chapter metadata; needs
+manual MP4/MKV parsing), deinterlace, SMB/DLNA network shares,
+Chromecast. EQ/boost drop in pure background after activity destroyed.

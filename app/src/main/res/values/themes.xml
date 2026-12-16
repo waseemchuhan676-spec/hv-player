@@ -1,14 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.HVPlayer" parent="Theme.Material3.Dark.NoActionBar">
+    <!-- Light variant; dark variant lives in values-night/themes.xml.
+         AppCompatDelegate night mode (dark/light/system pref) picks one. -->
+    <style name="Theme.HVPlayer" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">#1E9E57</item>
+        <item name="colorOnPrimary">#FFFFFF</item>
+        <item name="colorSecondary">#1E9E57</item>
+        <item name="android:windowBackground">#F4F8F5</item>
+        <item name="colorSurface">#FFFFFF</item>
+        <item name="colorOnSurface">#12211A</item>
+        <item name="colorOnSurfaceVariant">#4A5D53</item>
+    </style>
+    <!-- Player is always dark, whatever the library theme is. -->
+    <style name="Theme.HVPlayer.Player" parent="Theme.Material3.Dark.NoActionBar">
         <item name="colorPrimary">#2ECC71</item>
         <item name="colorOnPrimary">#06281A</item>
         <item name="colorSecondary">#2ECC71</item>
-        <item name="android:windowBackground">#0B0F0E</item>
+        <item name="android:windowBackground">@android:color/black</item>
         <item name="colorSurface">#141A18</item>
         <item name="colorOnSurface">#E8F0EC</item>
-    </style>
-    <style name="Theme.HVPlayer.Player" parent="Theme.HVPlayer">
-        <item name="android:windowBackground">@android:color/black</item>
     </style>
 </resources>
