@@ -3,6 +3,7 @@ package com.hvplayer.app
 import android.Manifest
 import android.app.Activity
 import android.app.RecoverableSecurityException
+import android.content.ComponentName
 import android.content.ContentValues
 import android.content.Intent
 import android.database.ContentObserver
@@ -33,9 +34,14 @@ import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.content.ContextCompat
 import androidx.core.os.LocaleListCompat
 import androidx.lifecycle.lifecycleScope
+import androidx.media3.common.Player
+import androidx.media3.session.MediaController
+import androidx.media3.session.SessionToken
+import com.google.common.util.concurrent.ListenableFuture
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.hvplayer.app.Prefs.audioChannelMode
 import com.hvplayer.app.Prefs.autoPlayNext
 import com.hvplayer.app.Prefs.decoderMode
 import com.hvplayer.app.Prefs.doubleTapSec
@@ -44,6 +50,7 @@ import com.hvplayer.app.Prefs.gestureSeek
 import com.hvplayer.app.Prefs.gestureVolume
 import com.hvplayer.app.Prefs.gridMode
 import com.hvplayer.app.Prefs.lastLibrarySeenSec
+import com.hvplayer.app.Prefs.minimizeOnBack
 import com.hvplayer.app.Prefs.preferredAudioLang
 import com.hvplayer.app.Prefs.preferredSubtitleLang
 import com.hvplayer.app.Prefs.resumePrompt
@@ -81,6 +88,8 @@ class MainActivity : AppCompatActivity() {
     private var limitedBannerTapped = false
     private var mediaObserver: ContentObserver? = null
     private lateinit var splashBox: View
+    private var miniFuture: ListenableFuture<MediaController>? = null
+    private var miniPlayer: MediaController? = null
 
     private var selectionMode = false
     private val selectedUris = mutableSetOf<String>()
@@ -155,6 +164,19 @@ class MainActivity : AppCompatActivity() {
         titleLabel = findViewById(R.id.titleLabel)
         searchBox = findViewById(R.id.searchBox)
         splashBox = findViewById(R.id.splashBox)
+        findViewById<View>(R.id.btnFolderBack).setOnClickListener { onBackPressed() }
+        findViewById<View>(R.id.miniBar).setOnClickListener { openMiniPlayer() }
+        findViewById<View>(R.id.miniPlay).setOnClickListener {
+            val c = miniPlayer ?: return@setOnClickListener
+            if (c.isPlaying) c.pause() else c.play()
+            updateMiniBar()
+        }
+        findViewById<View>(R.id.miniClose).setOnClickListener {
+            miniPlayer?.stop()
+            miniPlayer?.clearMediaItems()
+            Prefs.clearAudioQueue(this)
+            findViewById<View>(R.id.miniBar).visibility = View.GONE
+        }
 
         findViewById<View>(R.id.btnPermission).setOnClickListener { requestPermission() }
         findViewById<View>(R.id.btnChooseFiles).setOnClickListener { chooseFiles() }
@@ -238,11 +260,73 @@ class MainActivity : AppCompatActivity() {
 
     override fun onDestroy() {
         mediaObserver?.let { try { contentResolver.unregisterContentObserver(it) } catch (e: Exception) {} }
+        miniFuture?.let { MediaController.releaseFuture(it) }
+        miniPlayer = null
         super.onDestroy()
+    }
+
+    private fun connectMiniBar() {
+        if (Prefs.loadAudioQueue(this) == null) {
+            findViewById<View>(R.id.miniBar).visibility = View.GONE
+            return
+        }
+        if (miniPlayer != null) {
+            updateMiniBar()
+            return
+        }
+        val token = SessionToken(this, ComponentName(this, PlaybackService::class.java))
+        val future = MediaController.Builder(this, token).buildAsync()
+        miniFuture = future
+        future.addListener({
+            if (isDestroyed || isFinishing) return@addListener
+            miniPlayer = try { future.get() } catch (e: Exception) { null }
+            miniPlayer?.addListener(object : Player.Listener {
+                override fun onIsPlayingChanged(isPlaying: Boolean) = updateMiniBar()
+                override fun onMediaItemTransition(
+                    mediaItem: androidx.media3.common.MediaItem?, reason: Int
+                ) = updateMiniBar()
+            })
+            updateMiniBar()
+        }, { it.run() })
+    }
+
+    private fun updateMiniBar() {
+        val bar = findViewById<View>(R.id.miniBar)
+        val queue = Prefs.loadAudioQueue(this)
+        val c = miniPlayer
+        val currentUri = c?.currentMediaItem?.localConfiguration?.uri?.toString()
+        if (queue == null || c == null || currentUri == null ||
+            currentUri !in queue.uris || c.mediaItemCount == 0
+        ) {
+            bar.visibility = View.GONE
+            return
+        }
+        bar.visibility = View.VISIBLE
+        val idx = c.currentMediaItemIndex
+        findViewById<TextView>(R.id.miniTitle).text =
+            c.currentMediaItem?.mediaMetadata?.title?.toString()
+                ?: queue.titles.getOrElse(idx) { "Music" }
+        findViewById<ImageButton>(R.id.miniPlay).setImageResource(
+            if (c.isPlaying) R.drawable.ic_p_pause else R.drawable.ic_p_play
+        )
+    }
+
+    private fun openMiniPlayer() {
+        val queue = Prefs.loadAudioQueue(this) ?: return
+        startActivity(
+            Intent(this, AudioPlayerActivity::class.java)
+                .putExtra(AudioPlayerActivity.EXTRA_URIS, queue.uris.toTypedArray())
+                .putExtra(AudioPlayerActivity.EXTRA_TITLES, queue.titles.toTypedArray())
+                .putExtra(AudioPlayerActivity.EXTRA_ARTISTS, queue.artists.toTypedArray())
+                .putExtra(AudioPlayerActivity.EXTRA_ALBUMS, queue.albums.toTypedArray())
+                .putExtra(AudioPlayerActivity.EXTRA_INDEX, queue.index)
+                .putExtra(AudioPlayerActivity.EXTRA_RESUME_EXISTING, true)
+        )
     }
 
     override fun onResume() {
         super.onResume()
+        connectMiniBar()
         if (!splashDone) return
         when {
             hasPermission() && !libraryLoaded && !libraryLoading -> loadLibrary()
@@ -484,6 +568,8 @@ class MainActivity : AppCompatActivity() {
             else -> getString(R.string.tab_private)
         }
         updateBottomNav()
+        findViewById<View>(R.id.btnFolderBack).visibility =
+            if (tab == Tab.FOLDERS && openFolder != null) View.VISIBLE else View.GONE
         val topActions = listOf(R.id.btnAll, R.id.btnSearch, R.id.btnGrid, R.id.btnSort)
         topActions.forEach { findViewById<View>(it).visibility = if (meOpen) View.GONE else View.VISIBLE }
         countLabel.visibility = if (meOpen) View.GONE else View.VISIBLE
@@ -656,6 +742,25 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun openVideo(item: VideoItem) {
+        if (item.isAudio) {
+            // Music tap plays immediately in the audio player screen,
+            // queue = visible music list. No resume prompt delay.
+            val full = (if (visibleItems.contains(item)) visibleItems else listOf(item))
+                .filter { it.isAudio }
+            val fullIndex = full.indexOf(item).coerceAtLeast(0)
+            val from = maxOf(0, fullIndex - 100)
+            val queue = full.subList(from, minOf(full.size, from + 300))
+            Prefs.recordRecent(this, item.uri.toString(), item.title)
+            startActivity(
+                Intent(this, AudioPlayerActivity::class.java)
+                    .putExtra(AudioPlayerActivity.EXTRA_URIS, queue.map { it.uri.toString() }.toTypedArray())
+                    .putExtra(AudioPlayerActivity.EXTRA_TITLES, queue.map { it.title }.toTypedArray())
+                    .putExtra(AudioPlayerActivity.EXTRA_ARTISTS, queue.map { it.artist }.toTypedArray())
+                    .putExtra(AudioPlayerActivity.EXTRA_ALBUMS, queue.map { it.album }.toTypedArray())
+                    .putExtra(AudioPlayerActivity.EXTRA_INDEX, fullIndex - from)
+            )
+            return
+        }
         // Cap queue: intent extras with thousands of URIs can crash
         // (TransactionTooLarge) on large libraries.
         val full = if (visibleItems.contains(item)) visibleItems else listOf(item)
@@ -1075,11 +1180,31 @@ class MainActivity : AppCompatActivity() {
                 ) { themeMode = it; applyThemeMode() }
             },
             getString(R.string.set_decoder) to {
+                val modes = intArrayOf(Prefs.DECODER_HW, Prefs.DECODER_HW_PLUS, Prefs.DECODER_SW)
                 pickChoice(
-                    R.string.set_decoder,
-                    arrayOf(getString(R.string.decoder_hw), getString(R.string.decoder_sw)),
-                    decoderMode
-                ) { decoderMode = it; toast(getString(R.string.decoder_note)) }
+                    R.string.decoder_select,
+                    arrayOf(
+                        getString(R.string.decoder_hw),
+                        getString(R.string.decoder_hw_plus),
+                        getString(R.string.decoder_sw)
+                    ),
+                    modes.indexOf(decoderMode).coerceAtLeast(0)
+                ) { decoderMode = modes[it]; toast(getString(R.string.decoder_note)) }
+            },
+            getString(R.string.set_audio_output) to {
+                pickChoice(
+                    R.string.set_audio_output,
+                    arrayOf(
+                        getString(R.string.audio_stereo), getString(R.string.audio_mono),
+                        getString(R.string.audio_left), getString(R.string.audio_right)
+                    ),
+                    audioChannelMode
+                ) { audioChannelMode = it }
+            },
+            getString(R.string.set_minimize_on_back) to {
+                pickToggle(R.string.set_minimize_on_back, minimizeOnBack) {
+                    minimizeOnBack = it
+                }
             },
             getString(R.string.set_gesture_volume) to {
                 pickToggle(R.string.set_gesture_volume, gestureVolume) { gestureVolume = it }

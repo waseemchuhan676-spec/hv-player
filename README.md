@@ -202,3 +202,41 @@ Permission screen par saaf likha hai: Allow all select karein, Select videos nah
 - Folder video list uses compact rows: 120x68 rounded thumbnail with
   duration badge, title up to 3 lines, size/date subtitle, overflow menu.
   Grid toggle keeps card layout. No ads.
+
+## v0.3.7 clean player
+- Player: top icons, round quick buttons (equalizer/1X/screenshot/audio/
+  subtitles), blue seek bar, lock/prev/play/next/aspect/PiP icons.
+  Text-button clutter removed; controls auto-hide.
+
+## v0.3.8 decoder + audio output + Music player + minimize
+- **Select decoder** dialog (player HW button + Settings), exactly:
+  **HW decoder** (platform hardware, default), **HW+ decoder**,
+  **SW decoder** (software codecs first, hardware fallback). Choice
+  persists; player label shows HW / HW+ / SW. Changing it in the
+  player restarts playback at the same position; in Settings it
+  applies from the next playback.
+- Honest HW+ meaning in Media3 terms: hardware decoders first +
+  `EXTENSION_RENDERER_MODE_PREFER` + tunneling requested + decoder
+  fallback. No extension renderer (e.g. FFmpeg) is bundled yet, so
+  that part only helps once one ships. Tunneling is device-dependent,
+  can bypass audio processing/subtitles on some devices, and falls
+  back automatically when unsupported. It is not a different codec.
+- **Audio output:** Stereo (default) / Mono / Left channel / Right
+  channel in player More + Settings, persisted, applied immediately
+  via a Media3 `AudioProcessor` channel mapping on decoded PCM
+  (16-bit/float). HW+ tunneling may bypass it on some devices.
+- **Music tab:** tapping a song plays immediately in a dedicated
+  audio player screen (album art/title/artist, seek, prev/play/next,
+  shuffle/repeat, queue from the visible music list). Background
+  notification controls keep working via the media session.
+- **Minimize:** Back/Home while a video is playing enters the PiP
+  mini player and keeps playing; tapping it returns full-screen.
+  Setting "Minimize on back" (default ON) in Settings + player More.
+  If PiP is turned off for the app in system Settings, playback
+  continues in the background instead of stopping.
+- Gestures: center single-tap play/pause with icon feedback, side tap
+  controls show/hide, double-tap right +10s / left -10s (configurable)
+  with icon + label; volume/brightness/seek swipes retained.
+- Clear top-left back arrow (56dp) in player, Music player and folder
+  screens. Back from Music keeps music playing with mini bar +
+  notification; tap mini bar to reopen without restarting the song.

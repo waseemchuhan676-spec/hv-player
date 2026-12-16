@@ -93,8 +93,18 @@
             android:layout_height="64dp"
             android:gravity="center_vertical"
             android:orientation="horizontal"
-            android:paddingStart="20dp"
+            android:paddingStart="8dp"
             android:paddingEnd="8dp">
+
+            <ImageButton
+                android:id="@+id/btnFolderBack"
+                android:layout_width="56dp"
+                android:layout_height="56dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="Back"
+                android:padding="14dp"
+                android:src="@drawable/ic_back_dark"
+                android:visibility="gone" />
 
             <TextView
                 android:id="@+id/titleLabel"
@@ -243,6 +253,45 @@
                 android:textSize="16sp"
                 android:visibility="gone" />
         </FrameLayout>
+
+        <LinearLayout
+            android:id="@+id/miniBar"
+            android:layout_width="match_parent"
+            android:layout_height="60dp"
+            android:background="#14213D"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="16dp"
+            android:visibility="gone">
+
+            <TextView
+                android:id="@+id/miniTitle"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:textColor="#FFFFFF"
+                android:textSize="15sp" />
+
+            <ImageButton
+                android:id="@+id/miniPlay"
+                android:layout_width="52dp"
+                android:layout_height="52dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="Play or pause"
+                android:padding="12dp"
+                android:src="@drawable/ic_p_pause" />
+
+            <ImageButton
+                android:id="@+id/miniClose"
+                android:layout_width="52dp"
+                android:layout_height="52dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="Stop music"
+                android:padding="14dp"
+                android:src="@drawable/ic_p_more" />
+        </LinearLayout>
 
         <LinearLayout
             android:layout_width="match_parent"

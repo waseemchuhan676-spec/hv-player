@@ -18,6 +18,8 @@ data class VideoItem(
     val width: Int = 0,
     val height: Int = 0,
     val isAudio: Boolean = false,
+    val artist: String = "",
+    val album: String = "",
     /** Unique folder identity (relative path) — two folders can share a
      *  display name, e.g. WhatsApp Video in two locations. */
     val folderKey: String = folder
@@ -265,6 +267,8 @@ object MediaRepo {
                             ?: artist?.takeIf { it.isNotBlank() } ?: "Audio",
                         path = if (dataI >= 0) c.getString(dataI) ?: "" else "",
                         isAudio = true,
+                        artist = artist?.takeIf { it.isNotBlank() } ?: "",
+                        album = album?.takeIf { it.isNotBlank() } ?: "",
                         folderKey = (if (relI >= 0) c.getString(relI) else null)
                             ?.trim('/')?.takeIf { it.isNotEmpty() } ?: "Audio"
                     )

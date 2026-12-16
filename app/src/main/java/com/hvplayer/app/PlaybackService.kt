@@ -1,13 +1,17 @@
 package com.hvplayer.app
 
+import android.content.Context
 import android.content.Intent
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.Player
 import androidx.media3.exoplayer.DefaultRenderersFactory
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.audio.AudioSink
+import androidx.media3.exoplayer.audio.DefaultAudioSink
 import androidx.media3.exoplayer.mediacodec.MediaCodecSelector
 import androidx.media3.exoplayer.mediacodec.MediaCodecUtil
+import androidx.media3.exoplayer.trackselection.DefaultTrackSelector
 import androidx.media3.session.MediaSession
 import androidx.media3.session.MediaSessionService
 import com.hvplayer.app.Prefs.decoderMode
@@ -35,30 +39,70 @@ class PlaybackService : MediaSessionService() {
         super.onCreate()
 
         // Decoder mode is read once here, when the service (and its
-        // ExoPlayer) is created. Changing the setting therefore applies
-        // on the next service restart (e.g. after the app/process is
-        // closed and playback starts again), not mid-playback.
-        // 0 = hardware (platform default order), 1 = software-preferred.
-        val renderersFactory = DefaultRenderersFactory(this)
+        // ExoPlayer) is created. Changing it in the player restarts
+        // playback at the same position; changing it in Settings
+        // applies from the next playback.
+        //
+        // Honest Media3 meanings (no fake HW+ claim):
+        //  HW  = platform hardware decoders in default order.
+        //  HW+ = hardware decoders first + extension renderers
+        //        preferred (EXTENSION_RENDERER_MODE_PREFER) +
+        //        tunneling requested + decoder fallback. Extension
+        //        renderers only help if an extension (e.g. FFmpeg)
+        //        is bundled; none is bundled yet. Tunneling is
+        //        device-dependent and can bypass audio processing
+        //        (channel mapping / EQ) and subtitle rendering on
+        //        some devices; ExoPlayer falls back when the device
+        //        cannot tunnel.
+        //  SW  = software codecs (c2.android.* / OMX.google.*) first,
+        //        hardware remains as fallback.
+        val mode = decoderMode
+        val renderersFactory = object : DefaultRenderersFactory(this) {
+            override fun buildAudioSink(
+                context: Context,
+                enableFloatOutput: Boolean,
+                enableAudioTrackPlaybackParams: Boolean
+            ): AudioSink = DefaultAudioSink.Builder(context)
+                .setEnableFloatOutput(enableFloatOutput)
+                .setEnableAudioTrackPlaybackParams(enableAudioTrackPlaybackParams)
+                // Stereo/Mono/Left/Right mapping; reads the setting
+                // per buffer so changes apply immediately.
+                .setAudioProcessors(arrayOf(ChannelAudioProcessor(context)))
+                .build()
+        }
             .setEnableDecoderFallback(true)
-        if (decoderMode == 1) {
+            .setExtensionRendererMode(
+                if (mode == Prefs.DECODER_HW_PLUS) {
+                    DefaultRenderersFactory.EXTENSION_RENDERER_MODE_PREFER
+                } else {
+                    DefaultRenderersFactory.EXTENSION_RENDERER_MODE_OFF
+                }
+            )
+        if (mode != Prefs.DECODER_HW) {
+            val preferSoftware = mode == Prefs.DECODER_SW
             renderersFactory.setMediaCodecSelector(
                 MediaCodecSelector { mimeType, requiresSecureDecoder, requiresTunnelingDecoder ->
                     val decoders = MediaCodecUtil.getDecoderInfos(
                         mimeType, requiresSecureDecoder, requiresTunnelingDecoder
                     )
-                    // Software codecs first (c2.android.* / OMX.google.*),
-                    // hardware decoders remain as fallback in original order.
                     decoders.sortedByDescending { info ->
                         val name = info.name.lowercase()
-                        name.startsWith("c2.android") || name.startsWith("omx.google")
+                        val software = name.startsWith("c2.android") ||
+                            name.startsWith("omx.google")
+                        if (preferSoftware) software else !software
                     }
                 }
             )
         }
 
+        val trackSelector = DefaultTrackSelector(this).apply {
+            parameters = buildUponParameters()
+                .setTunnelingEnabled(mode == Prefs.DECODER_HW_PLUS)
+                .build()
+        }
         val player = ExoPlayer.Builder(this)
             .setRenderersFactory(renderersFactory)
+            .setTrackSelector(trackSelector)
             .setAudioAttributes(
                 AudioAttributes.Builder()
                     .setUsage(C.USAGE_MEDIA)
@@ -71,7 +115,6 @@ class PlaybackService : MediaSessionService() {
             // files (NETWORK would also need ACCESS_NETWORK_STATE).
             .setWakeMode(C.WAKE_MODE_LOCAL)
             .build()
-
         audioSessionId = player.audioSessionId
         player.addListener(object : Player.Listener {
             override fun onAudioSessionIdChanged(sessionId: Int) {

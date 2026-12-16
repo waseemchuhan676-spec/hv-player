@@ -45,10 +45,38 @@ object Prefs {
         get() = prefs(this).getLong("last_library_seen_sec", 0L)
         set(v) = prefs(this).edit().putLong("last_library_seen_sec", v).apply()
 
-    /** 0 = hardware decoder, 1 = prefer software decoder. */
+    // Decoder values keep the old storage meaning (0=HW, 1=SW) so an
+    // existing SW choice is not silently turned into HW+ by an update.
+    // Dialog order is HW, HW+, SW; map through these constants.
+    const val DECODER_HW = 0
+    const val DECODER_SW = 1
+    const val DECODER_HW_PLUS = 2
+
+    /** 0 = HW, 1 = SW, 2 = HW+ (see constants above). */
     var Context.decoderMode: Int
-        get() = prefs(this).getInt("decoder_mode", 0)
+        get() = prefs(this).getInt("decoder_mode", DECODER_HW)
         set(v) = prefs(this).edit().putInt("decoder_mode", v).apply()
+
+    fun decoderLabel(mode: Int): String = when (mode) {
+        DECODER_HW_PLUS -> "HW+"
+        DECODER_SW -> "SW"
+        else -> "HW"
+    }
+
+    const val AUDIO_STEREO = 0
+    const val AUDIO_MONO = 1
+    const val AUDIO_LEFT = 2
+    const val AUDIO_RIGHT = 3
+
+    /** 0 = Stereo (default), 1 = Mono, 2 = Left, 3 = Right. */
+    var Context.audioChannelMode: Int
+        get() = prefs(this).getInt("audio_channel_mode", AUDIO_STEREO)
+        set(v) = prefs(this).edit().putInt("audio_channel_mode", v).apply()
+
+    /** Back/Home while playing minimizes to PiP instead of stopping. */
+    var Context.minimizeOnBack: Boolean
+        get() = prefs(this).getBoolean("minimize_on_back", true)
+        set(v) = prefs(this).edit().putBoolean("minimize_on_back", v).apply()
 
     // ---- player gestures ----
     var Context.gestureVolume: Boolean
@@ -222,6 +250,45 @@ object Prefs {
         MessageDigest.getInstance("SHA-256")
             .digest(text.toByteArray(Charsets.UTF_8))
             .joinToString("") { "%02x".format(it) }
+
+    // ---- last music queue (for mini bar / reopening player) ----
+    data class AudioQueue(
+        val uris: List<String>, val titles: List<String>,
+        val artists: List<String>, val albums: List<String>, val index: Int
+    )
+
+    fun saveAudioQueue(
+        ctx: Context, uris: List<String>, titles: List<String>,
+        artists: List<String>, albums: List<String>, index: Int
+    ) {
+        fun arr(values: List<String>) = JSONArray().apply { values.forEach { put(it) } }
+        val obj = JSONObject()
+            .put("uris", arr(uris)).put("titles", arr(titles))
+            .put("artists", arr(artists)).put("albums", arr(albums))
+            .put("index", index)
+        prefs(ctx).edit().putString("audio_queue", obj.toString()).apply()
+    }
+
+    fun loadAudioQueue(ctx: Context): AudioQueue? {
+        val raw = prefs(ctx).getString("audio_queue", null) ?: return null
+        return try {
+            val obj = JSONObject(raw)
+            fun list(key: String): List<String> {
+                val a = obj.optJSONArray(key) ?: return emptyList()
+                return (0 until a.length()).map { a.optString(it) }
+            }
+            val uris = list("uris")
+            if (uris.isEmpty()) null else AudioQueue(
+                uris, list("titles"), list("artists"), list("albums"),
+                obj.optInt("index", 0).coerceIn(0, uris.lastIndex)
+            )
+        } catch (e: Exception) {
+            null
+        }
+    }
+
+    fun clearAudioQueue(ctx: Context) =
+        prefs(ctx).edit().remove("audio_queue").apply()
 
     // ---- recent (newest first, max 50) ----
     fun recordRecent(ctx: Context, uri: String, title: String) {

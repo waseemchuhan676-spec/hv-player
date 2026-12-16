@@ -86,6 +86,12 @@
             </intent-filter>
         </activity>
 
+        <activity
+            android:name=".AudioPlayerActivity"
+            android:configChanges="orientation|screenSize|keyboardHidden"
+            android:exported="false"
+            android:launchMode="singleTop" />
+
         <service
             android:name=".PlaybackService"
             android:exported="true"

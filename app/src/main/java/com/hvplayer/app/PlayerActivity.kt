@@ -1,7 +1,9 @@
 package com.hvplayer.app
 
 import android.app.PictureInPictureParams
+import android.app.AppOpsManager
 import android.content.ComponentName
+import android.content.Intent
 import android.content.ContentValues
 import android.content.pm.ActivityInfo
 import android.content.res.Configuration
@@ -52,6 +54,7 @@ import androidx.media3.ui.CaptionStyleCompat
 import androidx.media3.ui.PlayerView
 import androidx.media3.ui.SubtitleView
 import com.google.common.util.concurrent.ListenableFuture
+import com.hvplayer.app.Prefs.audioChannelMode
 import com.hvplayer.app.Prefs.autoPlayNext
 import com.hvplayer.app.Prefs.decoderMode
 import com.hvplayer.app.Prefs.doubleTapSec
@@ -61,6 +64,7 @@ import com.hvplayer.app.Prefs.gestureBrightness
 import com.hvplayer.app.Prefs.gestureSeek
 import com.hvplayer.app.Prefs.gestureVolume
 import com.hvplayer.app.Prefs.longPressSpeed
+import com.hvplayer.app.Prefs.minimizeOnBack
 import com.hvplayer.app.Prefs.preferredAudioLang
 import com.hvplayer.app.Prefs.preferredSubtitleLang
 import com.hvplayer.app.Prefs.resumePrompt
@@ -115,6 +119,7 @@ class PlayerActivity : AppCompatActivity() {
     private var controlsVisible = true
     private var locked = false
     private var backgroundMode = false
+    private var pipEntering = false
     private var externalSubUri: Uri? = null
     private var externalSubName: String = ""
     private var externalSubArabic = false
@@ -273,7 +278,7 @@ class PlayerActivity : AppCompatActivity() {
 
         if (startPos >= 0) {
             // MainActivity already asked resume/start-over; don't ask again.
-            controller.play()
+            if (!intent.getBooleanExtra("extra_start_paused", false)) controller.play()
         } else if (resume != null && resume.posMs > 0) {
             if (resumePrompt) {
                 resumePromptShowing = true
@@ -363,6 +368,7 @@ class PlayerActivity : AppCompatActivity() {
     private val playerListener = object : Player.Listener {
         override fun onIsPlayingChanged(isPlaying: Boolean) {
             btnPlayPause.setImageResource(if (isPlaying) R.drawable.ic_p_pause else R.drawable.ic_p_play)
+            updatePipParams()
         }
 
         override fun onPlaybackStateChanged(state: Int) {
@@ -494,7 +500,7 @@ class PlayerActivity : AppCompatActivity() {
     // ---------------- controls ----------------
 
     private fun setupButtons() {
-        findViewById<View>(R.id.btnBack).setOnClickListener { finish() }
+        findViewById<View>(R.id.btnBack).setOnClickListener { onBackPressed() }
         btnPlayPause.setOnClickListener {
             player?.let { if (it.isPlaying) it.pause() else it.play() }
             scheduleHideControls()
@@ -530,13 +536,8 @@ class PlayerActivity : AppCompatActivity() {
         findViewById<View>(R.id.btnEq).setOnClickListener { showEqualizer() }
         findViewById<View>(R.id.btnShot).setOnClickListener { takeScreenshot() }
         val decoderBtn = findViewById<TextView>(R.id.btnDecoder)
-        decoderBtn.text = if (decoderMode == 1) "SW" else "HW"
-        decoderBtn.setOnClickListener {
-            val next = if (decoderMode == 1) 0 else 1
-            decoderMode = next
-            decoderBtn.text = if (next == 1) "SW" else "HW"
-            showHint(if (next == 1) "Software decoder (restart playback)" else "Hardware decoder (restart playback)")
-        }
+        decoderBtn.text = Prefs.decoderLabel(decoderMode)
+        decoderBtn.setOnClickListener { showDecoderPicker(decoderBtn) }
         findViewById<View>(R.id.btnSpeed).setOnClickListener { showSpeedPicker() }
         findViewById<View>(R.id.btnAspect).setOnClickListener {
             resizeModeIndex = (resizeModeIndex + 1) % 5
@@ -651,6 +652,20 @@ class PlayerActivity : AppCompatActivity() {
         if (!locked) handler.postDelayed(hideControls, 3_500)
     }
 
+    private fun showCenterFeedback(iconRes: Int) {
+        val view = findViewById<ImageView>(R.id.centerFeedback)
+        view.setImageResource(iconRes)
+        view.animate().cancel()
+        view.visibility = View.VISIBLE
+        view.alpha = 0.95f
+        view.scaleX = 0.8f
+        view.scaleY = 0.8f
+        view.animate().scaleX(1.15f).scaleY(1.15f).alpha(0f)
+            .setDuration(550)
+            .withEndAction { view.visibility = View.GONE }
+            .start()
+    }
+
     private fun showHint(text: String) {
         hint.text = text
         hint.visibility = View.VISIBLE
@@ -692,6 +707,8 @@ class PlayerActivity : AppCompatActivity() {
             "Mirror: ${if (mirrored) "On" else "Off"}",
             "Rotation: ${rotationLabels[rotationIndex]}",
             "Reset zoom",
+            "Audio output: ${audioOutputLabel()}",
+            "Minimize on back: ${if (minimizeOnBack) "On" else "Off"}",
             "Background play",
             "Info"
         )
@@ -728,11 +745,96 @@ class PlayerActivity : AppCompatActivity() {
                     }
                     9 -> cycleRotation()
                     10 -> resetZoom()
-                    11 -> { backgroundMode = true; moveTaskToBack(true) }
-                    12 -> showInfo()
+                    11 -> showAudioOutputPicker()
+                    12 -> {
+                        minimizeOnBack = !minimizeOnBack
+                        updatePipParams()
+                        showHint("Minimize on back ${if (minimizeOnBack) "On" else "Off"}")
+                    }
+                    13 -> { backgroundMode = true; moveTaskToBack(true) }
+                    14 -> showInfo()
                 }
             }
             .show()
+    }
+
+    private fun audioOutputLabel(): String = when (audioChannelMode) {
+        Prefs.AUDIO_MONO -> "Mono"
+        Prefs.AUDIO_LEFT -> "Left"
+        Prefs.AUDIO_RIGHT -> "Right"
+        else -> "Stereo"
+    }
+
+    private fun showAudioOutputPicker() {
+        AlertDialog.Builder(this)
+            .setTitle(R.string.set_audio_output)
+            .setSingleChoiceItems(
+                arrayOf(
+                    getString(R.string.audio_stereo), getString(R.string.audio_mono),
+                    getString(R.string.audio_left), getString(R.string.audio_right)
+                ),
+                audioChannelMode.coerceIn(0, 3)
+            ) { dialog, which ->
+                // ChannelAudioProcessor reads this per buffer: immediate.
+                audioChannelMode = which
+                showHint("Audio output: ${audioOutputLabel()}")
+                dialog.dismiss()
+            }
+            .show()
+    }
+
+    private fun showDecoderPicker(decoderBtn: TextView) {
+        val modes = intArrayOf(Prefs.DECODER_HW, Prefs.DECODER_HW_PLUS, Prefs.DECODER_SW)
+        AlertDialog.Builder(this)
+            .setTitle(R.string.decoder_select)
+            .setSingleChoiceItems(
+                arrayOf(
+                    getString(R.string.decoder_hw),
+                    getString(R.string.decoder_hw_plus),
+                    getString(R.string.decoder_sw)
+                ),
+                modes.indexOf(decoderMode).coerceAtLeast(0)
+            ) { dialog, which ->
+                dialog.dismiss()
+                val chosen = modes[which]
+                if (chosen == decoderMode) return@setSingleChoiceItems
+                decoderMode = chosen
+                decoderBtn.text = Prefs.decoderLabel(chosen)
+                restartPlaybackPreservingPosition()
+            }
+            .show()
+    }
+
+    /**
+     * Decoder is chosen when PlaybackService creates its ExoPlayer, so
+     * applying a new one means restarting the service. Preserve queue,
+     * index and position; external subtitle selection is not carried.
+     */
+    private fun restartPlaybackPreservingPosition() {
+        val p = player
+        val position = p?.currentPosition ?: 0L
+        val wasPlaying = p?.isPlaying == true
+        saveResume()
+        p?.pause()
+        val restart = Intent(this, PlayerActivity::class.java)
+            .putExtra(EXTRA_URI, mediaUri)
+            .putExtra(EXTRA_TITLE, mediaTitle)
+            .putExtra(EXTRA_QUEUE_URIS, queueUris.toTypedArray())
+            .putExtra(EXTRA_QUEUE_TITLES, queueTitles.toTypedArray())
+            .putExtra(EXTRA_QUEUE_INDEX, queueIndex)
+            .putExtra("extra_start_pos_ms", position)
+            .putExtra("extra_start_paused", !wasPlaying)
+        controllerFuture?.let { MediaController.releaseFuture(it) }
+        controllerFuture = null
+        player = null
+        stopService(Intent(this, PlaybackService::class.java))
+        showHint("${Prefs.decoderLabel(decoderMode)} decoder")
+        handler.postDelayed({
+            if (!isDestroyed) {
+                startActivity(restart)
+                finish()
+            }
+        }, 600)
     }
 
     private fun cycleRotation() {
@@ -1459,7 +1561,23 @@ class PlayerActivity : AppCompatActivity() {
 
         val detector = GestureDetector(this, object : GestureDetector.SimpleOnGestureListener() {
             override fun onSingleTapConfirmed(e: MotionEvent): Boolean {
-                if (!locked) {
+                if (locked) return true
+                val centerX = e.x in gestureLayer.width * 0.35f..gestureLayer.width * 0.65f
+                val centerY = e.y in gestureLayer.height * 0.25f..gestureLayer.height * 0.75f
+                if (centerX && centerY) {
+                    // Center tap toggles play/pause; side taps show/hide
+                    // controls, so the two never conflict.
+                    val p = player ?: return true
+                    if (p.isPlaying) {
+                        p.pause()
+                        showCenterFeedback(R.drawable.ic_p_pause)
+                    } else {
+                        p.play()
+                        showCenterFeedback(R.drawable.ic_p_play)
+                    }
+                    setControlsVisible(true)
+                    scheduleHideControls()
+                } else {
                     setControlsVisible(!controlsVisible)
                     if (controlsVisible) scheduleHideControls()
                 }
@@ -1475,6 +1593,7 @@ class PlayerActivity : AppCompatActivity() {
                 val target = (p.currentPosition + if (forward) deltaMs else -deltaMs)
                     .coerceIn(0, maxOf(0, p.duration))
                 p.seekTo(target)
+                showCenterFeedback(if (forward) R.drawable.ic_p_next else R.drawable.ic_p_prev)
                 showHint(if (forward) "+${sec}s" else "-${sec}s")
                 return true
             }
@@ -1601,28 +1720,105 @@ class PlayerActivity : AppCompatActivity() {
 
     // ---------------- lifecycle / PiP ----------------
 
-    private fun enterPip() {
-        if (Build.VERSION.SDK_INT >= 26) {
-            val vs = player?.videoSize
-            val ratio = if (vs != null && vs.width > 0 && vs.height > 0) {
-                val r = vs.width.toFloat() / vs.height
-                if (r in 0.42f..2.39f) Rational(vs.width, vs.height) else Rational(16, 9)
-            } else Rational(16, 9)
-            try {
-                enterPictureInPictureMode(
-                    PictureInPictureParams.Builder().setAspectRatio(ratio).build()
-                )
-            } catch (e: Exception) {
-                Toast.makeText(this, R.string.pip, Toast.LENGTH_SHORT).show()
-            }
-        } else {
-            Toast.makeText(this, R.string.pip, Toast.LENGTH_SHORT).show()
+    private fun pipParams(): PictureInPictureParams {
+        val vs = player?.videoSize
+        val ratio = if (vs != null && vs.width > 0 && vs.height > 0) {
+            val r = vs.width.toFloat() / vs.height
+            if (r in 0.42f..2.39f) Rational(vs.width, vs.height) else Rational(16, 9)
+        } else Rational(16, 9)
+        val builder = PictureInPictureParams.Builder().setAspectRatio(ratio)
+        if (Build.VERSION.SDK_INT >= 31) {
+            // Home gesture auto-enters PiP while playing (Android 12+).
+            builder.setAutoEnterEnabled(minimizeOnBack && player?.isPlaying == true)
+            builder.setSeamlessResizeEnabled(true)
         }
+        return builder.build()
+    }
+
+    private fun updatePipParams() {
+        if (Build.VERSION.SDK_INT >= 26) {
+            try {
+                setPictureInPictureParams(pipParams())
+            } catch (e: Exception) {
+                // PiP not available on this device; ignore.
+            }
+        }
+    }
+
+    private fun canUsePip(): Boolean {
+        if (Build.VERSION.SDK_INT < 26) return false
+        if (!packageManager.hasSystemFeature(
+                android.content.pm.PackageManager.FEATURE_PICTURE_IN_PICTURE
+            )
+        ) return false
+        // User can turn PiP off per-app in system Settings (AppOps).
+        return try {
+            val ops = getSystemService(AppOpsManager::class.java)
+            val mode = if (Build.VERSION.SDK_INT >= 29) {
+                ops.unsafeCheckOpNoThrow(
+                    AppOpsManager.OPSTR_PICTURE_IN_PICTURE, android.os.Process.myUid(), packageName
+                )
+            } else {
+                @Suppress("DEPRECATION")
+                ops.checkOpNoThrow(
+                    AppOpsManager.OPSTR_PICTURE_IN_PICTURE, android.os.Process.myUid(), packageName
+                )
+            }
+            mode == AppOpsManager.MODE_ALLOWED
+        } catch (e: Exception) {
+            true
+        }
+    }
+
+    /** Returns true if PiP entry was accepted. */
+    private fun enterPip(): Boolean {
+        if (!canUsePip()) {
+            Toast.makeText(
+                this,
+                "Mini player is off for HV Player in system Settings",
+                Toast.LENGTH_LONG
+            ).show()
+            return false
+        }
+        return try {
+            pipEntering = true
+            val entered = enterPictureInPictureMode(pipParams())
+            if (!entered) pipEntering = false
+            entered
+        } catch (e: Exception) {
+            pipEntering = false
+            Toast.makeText(
+                this,
+                "Mini player is off for HV Player in system Settings",
+                Toast.LENGTH_LONG
+            ).show()
+            false
+        }
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onBackPressed() {
+        if (locked) {
+            btnUnlock.visibility = View.VISIBLE
+            return
+        }
+        if (minimizeOnBack && player?.isPlaying == true && !isInPictureInPictureMode) {
+            // Minimize: video keeps playing in the PiP mini player;
+            // tapping it returns here full-screen (system behaviour).
+            if (enterPip()) return
+            // PiP denied/unavailable: keep playing in background
+            // instead of stopping the video.
+            backgroundMode = true
+            moveTaskToBack(true)
+            return
+        }
+        @Suppress("DEPRECATION")
+        super.onBackPressed()
     }
 
     override fun onUserLeaveHint() {
         super.onUserLeaveHint()
-        if (!backgroundMode && player?.isPlaying == true &&
+        if (minimizeOnBack && !backgroundMode && player?.isPlaying == true &&
             Build.VERSION.SDK_INT >= 26 && !isInPictureInPictureMode
         ) {
             enterPip()
@@ -1634,7 +1830,14 @@ class PlayerActivity : AppCompatActivity() {
         newConfig: Configuration
     ) {
         super.onPictureInPictureModeChanged(isInPictureInPictureMode, newConfig)
-        if (isInPictureInPictureMode) setControlsVisible(false)
+        pipEntering = false
+        if (isInPictureInPictureMode) {
+            setControlsVisible(false)
+        } else {
+            // Returned from mini player: show controls again.
+            setControlsVisible(true)
+            scheduleHideControls()
+        }
     }
 
     private fun saveResume() {
@@ -1648,13 +1851,15 @@ class PlayerActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         backgroundMode = false
+        if (!isInPictureInPictureMode) pipEntering = false
+        updatePipParams()
     }
 
     override fun onPause() {
         super.onPause()
         saveResume()
         // Keep playing in PiP / background mode; pause otherwise.
-        if (!backgroundMode && !isInPictureInPictureMode) {
+        if (!backgroundMode && !pipEntering && !isInPictureInPictureMode) {
             player?.pause()
         }
     }

@@ -85,3 +85,8 @@ embedded Urdu Nastaliq, large-library performance.
 ## v0.3.6 compact video list
 Compact folder rows with thumbnail, duration, size/date and menu.
 Grid view remains available. No ads.
+
+## v0.3.8 update notes (draft)
+Select decoder HW / HW+ / SW, audio output Stereo/Mono/Left/Right,
+Music player screen (tap a song, it plays), minimize to mini player
+on Back/Home. Still zero ads in playback, under 10 MB.
