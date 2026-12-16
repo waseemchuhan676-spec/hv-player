@@ -1,0 +1,18 @@
+name: Bootstrap
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          tar xzf hv-source-v0311.tgz --exclude=.github/workflows/build-apk.yml --exclude=docs --exclude=landing
+          rm hv-source-v0311.tgz .github/workflows/bootstrap.yml
+          git config user.name "hv-player-ci"
+          git config user.email "actions@github.com"
+          git add -A
+          git commit -m "HV Player v0.3.11 permanent signing" || echo nothing
+          git push
