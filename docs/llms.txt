@@ -16,3 +16,5 @@
 - Urdu subtitles shown right-to-left in Nastaliq; old Windows-1256 files detected automatically.
 - Dual-audio movies remember the chosen audio language.
 - Permissions: videos and audio only, plus internet for links/updates. No location, camera, microphone, contacts or SMS.
+
+- [About HV Player](https://waseemchuhan676-spec.github.io/hv-player/about.html): Who makes HV Player and how to contact via GitHub.
