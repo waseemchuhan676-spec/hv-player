@@ -1,5 +1,7 @@
 # HV Player — Lightweight Video Player
 
+**Website / Download:** https://waseemchuhan676-spec.github.io/hv-player/
+
 Offline-first Android video player. **Playback mein zero ads**, Urdu
 subtitles (Nastaliq + RTL + Windows-1256 auto-encoding), dual-audio
 language memory, chhota size (<20MB target), low-RAM phones par smooth.
